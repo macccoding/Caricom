@@ -1,0 +1,3694 @@
+<!DOCTYPE html>
+<html lang="en" data-scale="xl">
+
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OCR — Scan • Cleaned • Raw</title>
+  <style>
+    /* =========================
+   1) RESET + THEME VARIABLES
+   ========================= */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #0b1220;
+      --card: #111827;
+      --photoBackground: #3b2f5c;
+      --muted: #94a3b8;
+      --brand: #1a73e8;
+      --text: #e5e7eb;
+      --border: #fff;
+      --danger: #ef4444;
+      --ok: #16a34a;
+
+      /* scale tokens */
+      --base: 20px;
+      --btn-font: 1.25rem;
+      --btn-pad-y: 16px;
+      --btn-pad-x: 22px;
+      --btn-radius: 14px;
+      --hero-font: 2.35rem;
+      --hero-pad-y: 30px;
+      --hero-pad-x: 36px;
+      --hero-radius: 20px;
+      --hero-width: min(94vw, 620px);
+      --input-pad: 24px;
+      --input-font: 1.54rem;
+      --table-font: 1.57rem;
+      --row-pad: 14px;
+      --select-border: #f59e0b;
+      --select-focus-shadow: rgba(245, 158, 11, .28);
+    }
+
+    /* compact / large scale presets */
+    html[data-scale="compact"] {
+      --base: 16px;
+      --btn-font: 1.02rem;
+      --btn-pad-y: 12px;
+      --btn-pad-x: 16px;
+      --btn-radius: 10px;
+      --hero-font: 1.6rem;
+      --hero-pad-y: 20px;
+      --hero-pad-x: 28px;
+      --hero-radius: 16px;
+      --hero-width: min(92vw, 460px);
+      --input-pad: 18px;
+      --input-font: 1.28rem;
+      --table-font: 1.4rem;
+      --row-pad: 10px;
+    }
+
+    html[data-scale="large"] {
+      --base: 18px;
+      --btn-font: 1.12rem;
+      --btn-pad-y: 14px;
+      --btn-pad-x: 18px;
+      --btn-radius: 12px;
+      --hero-font: 2.0rem;
+      --hero-pad-y: 26px;
+      --hero-pad-x: 32px;
+      --hero-radius: 18px;
+      --hero-width: min(92vw, 540px);
+      --input-pad: 22px;
+      --input-font: 1.44rem;
+      --table-font: 1.48rem;
+      --row-pad: 12px;
+    }
+
+    /* desktop pointer tweak (kept from original behavior) */
+    @media (pointer:fine) and (min-width:1024px) {
+      html[data-scale="xl"] {
+        --base: 16px;
+        --btn-font: 1.02rem;
+        --btn-pad-y: 12px;
+        --btn-pad-x: 16px;
+        --btn-radius: 10px;
+        --hero-font: 1.6rem;
+        --hero-pad-y: 20px;
+        --hero-pad-x: 28px;
+        --hero-radius: 16px;
+        --hero-width: min(92vw, 460px);
+        --input-pad: 18px;
+        --input-font: 1.28rem;
+        --table-font: 1.40rem;
+        --row-pad: 10px;
+      }
+
+      html[data-scale="large"] {
+        --base: 18px;
+        --btn-font: 1.12rem;
+        --btn-pad-y: 14px;
+        --btn-pad-x: 18px;
+        --btn-radius: 12px;
+        --hero-font: 2.0rem;
+        --hero-pad-y: 26px;
+        --hero-pad-x: 32px;
+        --hero-radius: 18px;
+        --hero-width: min(92vw, 540px);
+        --input-pad: 22px;
+        --input-font: 1.44rem;
+        --table-font: 1.48rem;
+        --row-pad: 12px;
+      }
+
+      html[data-scale="compact"] {
+        --base: 20px;
+        --btn-font: 1.35rem;
+        --btn-pad-y: 20px;
+        --btn-pad-x: 24px;
+        --btn-radius: 14px;
+        --hero-font: 2.35rem;
+        --hero-pad-y: 30px;
+        --hero-pad-x: 36px;
+        --hero-radius: 20px;
+        --hero-width: min(94vw, 620px);
+        --input-pad: 24px;
+        --input-font: 1.54rem;
+        --table-font: 1.57rem;
+        --row-pad: 14px;
+      }
+    }
+
+    /* Stack on narrow screens */
+    @media (max-width:1100px) {
+      #editRow.dual {
+        flex-direction: column;
+      }
+
+      #cleanedCard,
+      #rawCard {
+        flex: 0 1 auto;
+        min-width: 0;
+      }
+    }
+
+    /* =========================
+   2) BASE TYPO + LAYOUT
+   ========================= */
+    html {
+      font-size: var(--base);
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 16px;
+      /*background: #454545; */
+      /*border: 4px solid #454545;*/
+      border-radius: 8px;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      margin: 6px 0 14px;
+    }
+
+    h2 {
+      font-size: 1.2rem;
+      margin: 0 0 10px;
+      color: #cbd5e1;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================
+   3) BUTTONS
+   ========================= */
+    .btn {
+      background: var(--brand);
+      color: #fff;
+      border: none;
+      border-radius: var(--btn-radius);
+      padding: var(--btn-pad-y) var(--btn-pad-x);
+      font-weight: 700;
+      font-size: var(--btn-font);
+      cursor: pointer;
+      position: relative;
+      transition: transform .06s ease, box-shadow .12s ease, filter .12s ease, opacity .12s ease;
+    }
+
+    .btn:not(:disabled):hover {
+      filter: brightness(1.08);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+    }
+
+    .btn:not(:disabled):active {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .btn[aria-busy="true"] {
+      opacity: .7;
+    }
+
+    .btn[aria-busy="true"]::after {
+      content: "";
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      margin-left: 8px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, .3);
+      border-top-color: #fff;
+      vertical-align: -2px;
+      animation: spin .7s linear infinite;
+    }
+
+    .btn.alt {
+      background: #0a0f1a;
+      border: 2px solid var(--border);
+      color: #e5e7eb;
+    }
+
+    .btn.ok {
+      background: var(--ok);
+    }
+
+    .btn.danger {
+      background: var(--danger);
+    }
+
+    .btnSmall {
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 1rem;
+    }
+
+    .btn[data-role="mode"] {
+      pointer-events: none;
+      /* no clicks/hover states */
+      cursor: default;
+    }
+
+    #btnShowReview {
+      background: #fc03fc;
+      border: 2px solid var(--border);
+    }
+
+    #btnShowReview:hover {
+      background: var(--border);
+      border: 2px solid #fc03fc;
+      color: #fc03fc;
+    }
+
+    #btnClear {
+      background: #0276f2;
+    }
+
+    #btnClear:hover {
+      background: var(--border);
+      border: 2px solid #0276f2;
+      color: #0276f2;
+    }
+
+
+
+    #btnScan {
+      background: #03dffc;
+      border: 2px solid var(--border);
+    }
+
+    #btnScan:hover {
+      background: var(--border);
+      border: 2px solid #03dffc;
+      color: #03dffc;
+    }
+
+    #btnSave,
+    #btnSaveTop,
+    #btnSaveBottom {
+      background: #d97c02;
+      border: 2px solid var(--border);
+    }
+
+    #btnSave:hover,
+    #btnSaveTop:hover,
+    #btnSaveBottom:hover {
+      background: var(--border);
+      border: 2px solid #d97c02;
+      color: #d97c02;
+    }
+
+
+    #btnEnd {
+      background: #d91600;
+      border: 2px solid var(--border);
+    }
+
+    #btnEnd:hover {
+      background: var(--border);
+      border: 2px solid #d91600;
+      color: #d91600;
+
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* =========================
+   4) HERO
+   ========================= */
+    #hero {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 18px;
+      text-align: center;
+    }
+
+    .heroTitle {
+      font-size: 1.15rem;
+      color: #cbd5e1;
+    }
+
+    .btnHero {
+      background: var(--brand);
+      color: #fff;
+      border: solid 2px white;
+      border-radius: var(--hero-radius);
+      padding: var(--hero-pad-y) var(--hero-pad-x);
+      font-size: var(--hero-font);
+      font-weight: 800;
+      letter-spacing: .3px;
+      width: var(--hero-width);
+      box-shadow: 0 10px 36px rgba(0, 0, 0, .4);
+      cursor: pointer;
+    }
+
+    .btnHero:active {
+      transform: translateY(1px);
+    }
+
+    .heroTopRight {
+      position: fixed;
+      right: 14px;
+      top: 12px;
+      display: flex;
+      gap: 8px;
+      z-index: 10;
+      opacity: .9;
+    }
+
+    .banner-center {
+      position: fixed;
+      left: 14px;
+      top: 12px;
+      display: flex;
+      gap: 8px;
+      z-index: 9;
+    }
+
+    /* =========================
+   5) APP FRAME
+   ========================= */
+    #app {
+      display: none;
+    }
+
+    .topbar {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .stack {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      justify-items: center;
+    }
+
+    /* =========================
+   6) CARDS + FORMS
+   ========================= */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
+      width: 100%;
+      min-height: 120px;
+    }
+
+    .gridFields {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field label {
+      color: #cbd5e1;
+      font-size: 1.1rem;
+    }
+
+    input[type=file] {
+      display: none;
+    }
+
+    .labelBtn {
+      display: inline-block;
+      background: #01940b;
+      border: 2px solid var(--border);
+    }
+
+    .labelBtn:hover {
+      background: var(--border);
+      border: 2px solid #01940b;
+      color: #01940b;
+    }
+
+    input,
+    select,
+    textarea {
+      background: #0a0f1a;
+      color: #e5e7eb;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: var(--input-pad);
+      width: 100%;
+      font-size: var(--input-font);
+      line-height: 1.15;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 4px rgba(26, 115, 232, .25);
+      background: #0e1626;
+    }
+
+    select {
+      border-color: var(--select-border);
+    }
+
+    select:focus {
+      box-shadow: 0 0 0 6px var(--select-focus-shadow);
+    }
+
+    /* image preview */
+    .previewWrap {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #0a0f1a;
+      padding: 4px;
+      width: 100%;
+      overflow: visible;
+    }
+
+    .preview {
+      display: none;
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* badge */
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 10px;
+      background: #222a38;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-size: .95rem;
+    }
+
+    .badge--ok {
+      background: #0f2c18;
+      border-color: #1c5e33;
+      color: #9be6b2;
+    }
+
+    /* =========================
+   7) EDITOR SPLIT (Cleaned | Raw)
+   ========================= */
+    /* container */
+    .cardsRow {
+      /* #editRow also has this class in HTML */
+    }
+
+    #editRow {
+      display: none;
+    }
+
+    /* hidden until JS shows it */
+    #editRow.single {
+      display: block;
+    }
+
+    /* Cleaned only */
+    #editRow.dual {
+      display: flex;
+      gap: 14px;
+      align-items: stretch;
+      /* side-by-side, same height */
+    }
+
+    /* Split: ~60% Cleaned / ~40% Raw */
+    #cleanedCard {
+      flex: 0 1 50%;
+      min-width: 360px;
+      background: #5e7a5c;
+    }
+
+    /* RAW specifics (no inner scroll; page scrolls) */
+    #rawCard .sheetWrap {
+      height: auto;
+      min-height: 0;
+      overflow: visible;
+    }
+
+    /* === Side-by-side Cleaned | Raw === */
+    #editRow.dual {
+      display: flex;
+      gap: 14px;
+      align-items: stretch;
+      /* both panels same column height */
+    }
+
+    /* IMPORTANT: let cards size by flex, not 100% width */
+    #editRow.dual .card {
+      width: auto;
+    }
+
+    #rawCard {
+      flex: 0 1 50%;
+      min-width: 360px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      overflow: visible;
+      background: #756946;
+    }
+
+    .wrap {
+      max-width: 1200px;
+    }
+
+    /* Hide Raw when in single-mode; show in dual-mode */
+    #editRow.single #rawCard {
+      display: none !important;
+    }
+
+    #editRow.dual #rawCard {
+      display: flex;
+    }
+
+    /* keep flex layout when visible */
+
+    /* =========================
+   8) RAW TABLE
+   ========================= */
+    .sheetWrap {
+      height: auto;
+      overflow: auto;
+      /* general wrapper; height is auto by default */
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #0a0f1a;
+    }
+
+    table.sheet {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: var(--table-font);
+    }
+
+    table.sheet th,
+    table.sheet td {
+      border-bottom: 1px solid #263142;
+      padding: var(--row-pad) 12px;
+      vertical-align: top;
+      line-height: 1.35;
+    }
+
+    table.sheet th {
+      position: sticky;
+      top: 0;
+      background: #0d1424;
+      text-align: left;
+      z-index: 1;
+    }
+
+    table.sheet tbody tr {
+      cursor: pointer;
+    }
+
+    table.sheet tr:nth-child(even) td {
+      background: rgba(255, 255, 255, .02);
+    }
+
+    .colNum {
+      width: 82px;
+      color: #94a3b8;
+    }
+
+    table.sheet tr.selected td {
+      background: rgba(26, 115, 232, .36);
+      border-top: 2px solid var(--brand);
+      border-bottom: 2px solid var(--brand);
+    }
+
+    table.sheet tr.selected td:first-child {
+      border-left: 2px solid var(--brand);
+    }
+
+    table.sheet tr.selected td:last-child {
+      border-right: 2px solid var(--brand);
+    }
+
+    /* =========================
+   9) GALLERY (package thumbs)
+   ========================= */
+    .gallery {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .thumb {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .thumb img {
+      display: block;
+      width: 96px;
+      height: 96px;
+      object-fit: cover;
+    }
+
+    .thumb button {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+    }
+
+    /* =========================
+   10) OVERLAYS + TOAST
+   ========================= */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 900;
+    }
+
+    .overlay.show {
+      display: flex;
+    }
+
+    .spinner {
+      border: 4px solid rgba(255, 255, 255, .15);
+      border-top: 4px solid var(--brand);
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      animation: spin .9s linear infinite;
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      background: var(--brand);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: opacity .15s ease, transform .15s ease;
+      z-index: 1000;
+      font-size: 1.2rem;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =========================
+   11) MODALS (Review + Image)
+   ========================= */
+    .modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, .55);
+      z-index: 1200;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modalCard {
+      width: min(1100px, 94vw);
+      max-height: 86vh;
+      overflow: hidden;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modalHeader {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .queueGrid {
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+      overflow: auto;
+    }
+
+    .queueItem {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #0a0f1a;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 10px;
+    }
+
+    .queueItem img {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      border-radius: 8px;
+      cursor: zoom-in;
+    }
+
+    .queueItem .meta {
+      display: grid;
+      gap: 6px;
+      font-size: .95em;
+      color: var(--muted);
+    }
+
+    .queueItem .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    /* Image lightbox */
+    .imgModalCard {
+      width: min(1000px, 96vw);
+      max-height: 92vh;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, .5);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .imgModalHeader {
+      display: flex;
+      justify-content: flex-end;
+      padding: 12px 12px 0;
+    }
+
+    #imgFull {
+      max-width: 100%;
+      max-height: 70vh;
+      margin: 12px auto;
+      display: block;
+      border-radius: 10px;
+    }
+
+    .imgActions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      padding: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    #pkgCard,
+    #photoCard {
+      background: var(--photoBackground);
+    }
+
+    /* 10s fade-out to prevent double clicks */
+    .fade10 {
+      transition: opacity 10s linear;
+    }
+
+    .fade10.go {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /*.fade10 {
+      transition: opacity 10s ease;
+      opacity: 1;
+    }
+
+    .fade10.go {
+      opacity: 0.25;
+      pointer-events: none;
+    }*/
+   
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <!-- HERO -->
+    <section id="hero">
+      <div class="banner-center">
+        <?!= include('CEC_Banner'); ?>
+      </div>
+      <div class="heroTopRight">
+        <button id="btnScaleHero" class="btn alt" title="Display size">Aa</button>
+        <button id="btnHelpHero" class="btn alt" title="Help">?</button>
+        <button id="btnModeHero" class="btn alt" data-role="mode" title="Current mode" tabindex="-1"></button>
+      </div>
+      <div class="heroTitle">Ready to scan a label?</div>
+      <button id="btnStartHero" class="btnHero">Start Session</button>
+    </section>
+
+    <!-- APP -->
+    <section id="app" style="display:none;">
+      <h1>OCR — Scan • Cleaned • Raw</h1>
+
+      <div class="topbar">
+        <label id="labelChoose" class="btn labelBtn" for="file" style="display:none;">Take a Label Photo</label>
+        <input id="file"    type="file" accept="image/*" capture="environment">
+        <input id="filePkg" type="file" accept="image/*" capture="environment" style="display:none;">
+
+        <button id="btnScan"       class="btn alt"        style="display:none;">Scan (OCR)</button>
+        <button id="btnSaveTop"    class="btn ok"    >Save</button>
+        <button id="btnClear"      class="btn alt"   >Clear</button>
+        <button id="btnEnd"        class="btn alt" style="display:none;">End Session</button>
+        <button id="btnShowReview" class="btn alt">Review Queue</button>
+
+        <button id="btnScale"      class="btn alt" title="Display size">Aa</button>
+        <button id="btnHelp"  class="btn alt" title="Help">?</button>
+        <button id="btnModeApp" class="btn alt" data-role="mode" title="Current mode" tabindex="-1"></button>
+
+        <span id="status"          class="muted" style="margin-left:8px;">Ready</span>
+        <span style="flex:1"></span>
+
+        <span id="scaleLabel" class="muted" aria-live="polite"></span>
+      </div>
+
+      <div class="stack">
+        <!-- Package Photos -->
+        <div class="card" id="pkgCard" style="display:none;">
+          <h2>Package Photos (up to 5)</h2>
+
+          <div id="pkgExisting" class="gallery" style="margin-bottom:8px;"></div>
+          <div id="pkgGallery" class="gallery"></div>
+
+          <label for="filePkg" class="btn btnSmall labelBtn" id="btnAddPkg">Add Photo</label>
+          <div class="muted" id="pkgHint">At least 1 package photo is required for new records.</div>
+        </div>
+        <!-- Photo -->
+        <div class="card" id="photoCard" style="display:none;">
+          <h2>Photo</h2>
+          <div class="previewWrap">
+            <img id="preview" class="preview" alt="">
+          </div>
+        </div>
+        <!-- Cleaned -->
+        <div id="editRow" class="cardsRow single" style="display:none;">
+          <div id="cleanedCard" class="card">
+            <h2>Cleaned Data</h2>
+            <div class="topbar" style="margin-top:12px;">
+              <button class="btn alt" id="btnToggleRaw">Show Raw</button>
+              <button class="btn alt hidden" id="btnBack">← Back to Queue</button>
+              <button class="btn ok" id="btnSave">Save</button>
+            </div>
+            <div class="gridFields">
+              <div class="field">
+                <details id="engineAdvanced">
+                  <summary>Advanced: Engine override (optional)</summary>
+                  <label for="carrierPick" class="muted" style="margin-top:8px;">Force engine</label>
+                  <select id="carrierPick">
+          <option value="AUTO">Auto (detect)</option>
+          <option value="WALMART_HOME">Walmart Home</option>
+          <option value="WALMART_DELIVERY">Walmart Delivery</option>
+          <option value="AMAZON">Amazon</option>
+          <option value="UPS">UPS</option>
+          <option value="FEDEX">FedEx</option>
+          <option value="USPS">USPS</option>
+          <option value="GOFO">GOFO</option>
+          <option value="LASERSHIP">LASERSHIP</option>
+          <option value="SPEEDX">SpeedX</option>
+          <option value="UNIUNI">UNIUNI</option>
+          <option value="YANWEN">YANWEN</option>
+          <option value="VEHO">VEHO</option>
+        </select>
+                </details>
+              </div>
+
+              <div class="field">
+                <label>Label Type <span class="muted">(type to add new)</span></label>
+                <input id="cd_labelType" list="labelTypeList">
+                <datalist id="labelTypeList"></datalist>
+              </div>
+
+              <div class="field">
+                <label>Tracking</label>
+                <input id="cd_tracking">
+                <div id="trkPickWrap" style="display:none;margin-top:6px">
+                  <label class="muted">Pick a tracking candidate</label>
+                  <select id="trkPick"></select>
+                </div>
+                <div id="trkPasteWrap" class="row" style="display:none;margin-top:6px">
+                  <button class="btn btnSmall" id="btnPasteRawTrk" type="button">Paste RAW</button>
+                  <button class="btn btnSmall" id="btnPasteParsedTrk" type="button">Paste Parsed</button>
+                  <span class="muted" id="scratchHint" style="margin-left:6px"></span>
+                </div>
+              </div>
+              <div class="field"><label>CARICOM REF</label><input id="cd_ref"></div>
+              <!-- Consignee -->
+              <div class="field">
+                <label>Consignee Name</label>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <input id="cd_consignee">
+                  <span id="matchBadge" class="badge" aria-live="polite">No match</span>
+                </div>
+                <div class="field" id="namePickWrap" style="display:none">
+                  <label>Pick a name (no confident match)</label>
+                  <select id="namePick"></select>
+                </div>
+              </div>
+              <div class="field"><label>Customer Email</label><input id="cd_email" ></div>
+              <div class="field"><label>Customer Phone</label><input id="cd_phone1" ></div>
+              <div class="field"><label>Consignee Phone</label><input id="cd_consigneePhone" ></div>
+              <div class="field"><label>Forwarder</label><input id="cd_forwarder"></div>
+              <div class="field">
+                <label>Additional Information</label>
+                <textarea id="cd_additional" rows="3" placeholder="Paste from RAW or type notes…"></textarea>
+
+              </div>
+              <!-- Shipper -->
+              <div class="field"><label>Shipper Name</label><input id="cd_shipperName" ></div>
+              <div class="field"><label>Shipper Phone</label><input id="cd_shipperPhone" ></div>
+              <div class="field"><label>Shipper Address</label><textarea id="cd_shipperAddress" ></textarea></div>
+
+              <!-- Date / Weight / Parcel Count on one row -->
+              <div class="field" style="grid-column:1 / -1;">
+                <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;">
+                  <div class="field"><label>Date</label><input id="cd_date"></div>
+                  <div class="field"><label>Weight</label><input id="cd_weight"></div>
+                  <div class="field"><label>Parcel Count</label><input id="cd_pkg" value="1 OF 1"></div>
+                </div>
+              </div>
+
+              <!-- L / W / H on one row -->
+              <div class="field" style="grid-column:1 / -1;">
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+                  <div class="field"><label>Length (in)</label><input id="cd_len"></div>
+                  <div class="field"><label>Width (in)</label><input id="cd_wid"></div>
+                  <div class="field"><label>Height (in)</label><input id="cd_hgt"></div>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:6px;">
+              <button id="btnSaveBottom"    class="btn ok"    >Save</button>
+              <button class="btn btnSmall" id="btnPasteRawNotes" type="button">Paste selected RAW</button>
+            </div>
+            
+          </div>
+
+          <!-- Raw -->
+          <div id="rawCard" class="card">
+            <h2>Raw Data</h2>
+            <div class="sheetWrap">
+              <table class="sheet">
+                <thead>
+                  <tr>
+                    <th class="colNum">#</th>
+                    <th>Text</th>
+                  </tr>
+                </thead>
+                <tbody id="rawTableBody">
+                  <tr>
+                    <td class="colNum">–</td>
+                    <td>No scan yet.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="muted" style="margin-top:10px;">Tip: Tap a row to copy</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </div>
+
+  <!-- Busy overlay -->
+  <div id="busyOverlay" class="overlay">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+      <div class="spinner"></div>
+      <div class="muted" id="busyMsg" style="font-size:1.4rem;">Working…</div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Review Queue Modal -->
+  <div id="reviewModal" class="modal" aria-hidden="true">
+    <div id="reviewModalCard" class="card modalCard">
+      <div class="modalHeader">
+        <h2>Review Queue</h2>
+        <button id="closeReview" class="btn alt btnSmall" type="button">Close</button>
+      </div>
+      <div id="queueGrid" class="queueGrid" role="list"></div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox -->
+  <div id="imgModal" class="modal" aria-hidden="true">
+    <div class="imgModalCard">
+      <div class="imgModalHeader">
+        <button id="imgClose" class="btn alt btnSmall" type="button">Close</button>
+      </div>
+      <img id="imgFull" alt="Package label" decoding="async" loading="lazy"/>
+      <div class="imgActions">
+        <button id="imgLoad" class="btn ok" type="button">Load</button>
+        <a id="imgOpenNew" class="btn alt" target="_blank" rel="noopener">Open in new tab</a>
+      </div>
+    </div>
+  </div>
+  <!-- Notify Modal -->
+  <div id="notifyModal" class="modal" aria-hidden="true">
+    <div class="modalContent">
+      <h3>Send notifications</h3>
+      <p id="notifyWho" class="muted" style="margin-top:-4px"></p>
+      <div class="actions" style="display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.5rem">
+        <button id="notifyEmailBtn"  class="btn">Notify by Email</button>
+        <button id="notifyWABtn"     class="btn">Notify by WhatsApp</button>
+        <button id="notifyBothBtn"   class="btn ok">Send Both</button>
+        <button id="notifyCloseBtn"  class="btn alt" style="margin-left:auto">Close</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    /* =========================================================
+   0) App Config (from server / URL)
+   ========================================================= */
+window.__USE_TYPE_FROM_SERVER__ = '<?= USE_TYPE ?>';
+// === Debug plumbing (safe in prod; set DEBUG=false to mute) ===
+const DEBUG = false;
+function dbg(...args){ if(!DEBUG) return; try{ console.log('[DBG]', ...args);}catch(_){} }
+function j(x){ try{ return JSON.stringify(x); } catch(_){ return String(x); } }
+function summarizeRows(rows, n=5){
+  const a = Array.isArray(rows)? rows : [];
+  return {
+    count: a.length,
+    sample: a.slice(0,n).map(r => ({
+      row: Number(r.row||0),
+      hasLabel: !!r.labelUrl,
+      pkgs: Array.isArray(r.packageUrls) ? r.packageUrls.filter(Boolean).length : 0,
+      ts: r.timestamp || ''
+    }))
+  };
+}
+function normalizeSnapshot(raw){
+  const stamp = Date.now();
+  if (!raw) { dbg('normalizeSnapshot: empty'); return { captured: [], dupRef:{}, dupTrk:{}, version: stamp }; }
+
+  if (Array.isArray(raw)) { dbg('normalizeSnapshot: array-of-rows', summarizeRows(raw)); return { captured: raw, dupRef:{}, dupTrk:{}, version: stamp }; }
+
+  if (Array.isArray(raw.captured)) {
+    dbg('normalizeSnapshot: object-with-captured', { version: raw.version, ...summarizeRows(raw.captured) });
+    return { captured: raw.captured, dupRef: raw.dupRef||{}, dupTrk: raw.dupTrk||{}, version: raw.version||stamp };
+  }
+
+  if (raw && (raw.row || raw.labelUrl || raw.ocrJson || raw.timestamp)) {
+    dbg('normalizeSnapshot: single-row-object');
+    return { captured: [raw], dupRef:{}, dupTrk:{}, version: stamp };
+  }
+
+  dbg('normalizeSnapshot: unknown-shape', raw);
+  return { captured: [], dupRef:{}, dupTrk:{}, version: stamp };
+}
+
+/* =========================================================
+   1) Utilities (used everywhere below)
+   ========================================================= */
+
+const Queue = {
+  mode: 'REVIEW',       // set/override on boot
+  version: 0,
+  lastRefresh: 0,
+  minRefreshMs: 12000,  // 12s throttle to avoid spinner storms
+  captured: [],         // array of {row, labelUrl, ...}
+  dupRef: {}, dupTrk: {},
+  refreshing: false,
+
+  boot(mode){
+    this.mode = mode || this.mode;
+    this.refreshing = true;
+    google.script.run
+      .withSuccessHandler(snap => {
+        this.applySnap(snap);
+        this.refreshing = false;
+        try { applySnapshotToQueueCache(normalizeSnapshot(snap)); } catch(_) {}
+        renderQueueFromCache();
+      })
+      .getHotSnapshot({ mode: this.mode });
+  },
+
+  applySnap(snap){
+    this.version = snap.version || 0;
+    this.lastRefresh = Date.now();
+    this.captured = Array.isArray(snap.captured) ? snap.captured : [];
+    this.dupRef = snap.dupRef || {};
+    this.dupTrk = snap.dupTrk || {};
+  },
+
+  consumeRow(row){
+    if (!row) return;
+    this.captured = this.captured.filter(r => r.row !== row);
+  },
+
+  maybeRefresh(){
+    const now = Date.now();
+    if (this.refreshing || now - this.lastRefresh < this.minRefreshMs) return;
+    this.refreshing = true;
+    google.script.run
+      .withSuccessHandler(snap => {
+        this.applySnap(snap);
+        this.refreshing = false;
+        try { applySnapshotToQueueCache(normalizeSnapshot(snap)); } catch(_) {}
+        renderQueueFromCache();
+      })
+      .getHotSnapshot({ mode: this.mode });
+  },
+
+  next(){
+    return this.captured.length ? this.captured[0] : null;
+  }
+};
+
+function $(s){ return document.querySelector(s); }
+function setVisible(el, show){ 
+  if(!el) return; 
+  el.style.display = show ? '' : 'none'; 
+  if (show) el.classList.remove('hidden'); // ensure CSS class can't keep it hidden
+  }
+function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function ellipsize(s,n){ var t=String(s||''); return t.length>n?t.slice(0,n-1)+'…':t; }
+window.addEventListener('error', e => { try{ console.error('Global error:', e.message); }catch(_){} });
+
+/* =========================================================
+   2) Sizing / Display constants + helpers
+   ========================================================= */
+var SCALES=['compact','large','xl'];
+var LABELS={compact:'Compact',large:'Large',xl:'XL'};
+
+function storageKeyForScale(){ return 'uiScale:' + (USE_TYPE || 'ADMIN'); }
+function defaultScaleForUseType(){
+  switch ((USE_TYPE || '').toUpperCase()){
+    case 'MOBILE':   return 'compact';
+    case 'REVIEW':
+    case 'TEST':
+    case 'PRACTICE': return 'xl';
+    default:         return 'xl';
+  }
+}
+function applyScale(s){
+  if (SCALES.indexOf(s) === -1) s = defaultScaleForUseType();
+  document.documentElement.setAttribute('data-scale', s);
+  try { localStorage.setItem(storageKeyForScale(), s); } catch(_) {}
+  var lbl = document.querySelector('#scaleLabel');
+  if (lbl) lbl.textContent = 'Size: ' + LABELS[s];
+}
+function getScale(){
+  try {
+    return localStorage.getItem(storageKeyForScale()) || defaultScaleForUseType();
+  } catch(_) {
+    return defaultScaleForUseType();
+  }
+}
+function nextScale(){
+  var i = SCALES.indexOf(getScale());
+  applyScale(SCALES[(i + 1) % SCALES.length]);
+}
+
+/* =========================================================
+   3) USE_TYPE (Admin / Mobile / Review) + reviewer identity
+   ========================================================= */
+const REVIEWISH = new Set(['REVIEW','PRACTICE']);
+
+function isReviewLike(){ return REVIEWISH.has(USE_TYPE); }
+
+var USE_TYPE = (function(){
+  var fromServer = (window.__USE_TYPE_FROM_SERVER__ || '').toUpperCase();
+  var fromUrl = '';
+  try {
+    var search = String(window.location.search || '');
+    var p = new URLSearchParams(search);
+    fromUrl = (p.get('USE_TYPE') || p.get('use') || p.get('mode') || '').toUpperCase();
+    if (!fromUrl && search.startsWith('?') && search.length > 1) {
+      var token = decodeURIComponent(search.slice(1)).trim().toUpperCase();
+      if (/^[A-Z_]+$/.test(token)) fromUrl = token;
+    }
+  } catch(_) {}
+  var val = fromServer || fromUrl || '';
+  if (['ADMIN','MOBILE','REVIEW','PRACTICE','TEST'].indexOf(val) === -1) val = 'ADMIN';
+  return val;
+})();
+window.USE_TYPE = window.USE_TYPE || (typeof USE_TYPE !== 'undefined' ? USE_TYPE : 'ADMIN');
+window.MODE     = window.MODE || window.USE_TYPE;
+
+// One source of truth for server calls
+const MODE = window.MODE; // (equivalent to (window.USE_TYPE || window.MODE || 'ADMIN'))
+let reviewHeartbeat = null;
+let reviewerId = (() => {
+  try {
+    let id = localStorage.getItem('reviewerId');
+    if (!id) {
+      id = 'R-' + Math.random().toString(36).slice(2,8).toUpperCase();
+      localStorage.setItem('reviewerId', id);
+    }
+    return id;
+  } catch {
+    return 'R-ANON';
+  }
+})();
+// === Reviewer Alias (human name/initials to show in "Locked by") ===
+let reviewerAlias = (() => {
+  try { return localStorage.getItem('reviewerAlias') || ''; } catch { return ''; }
+})();
+function ensureReviewerAlias() {
+  if (!reviewerAlias) {
+    const v = (prompt('Enter your initials or name (for locks):', '') || '').trim();
+    reviewerAlias = v || reviewerId || 'REVIEWER';
+    try { localStorage.setItem('reviewerAlias', reviewerAlias); } catch(_) {}
+  }
+}
+ensureReviewerAlias();
+google.script.run
+  .withSuccessHandler(function(info){
+    if (info && info.id) {
+      reviewerId = info.id;
+      try { localStorage.setItem('reviewerId', reviewerId); } catch(_) {}
+    }
+  })
+  .whoAmI();
+function isMode(m){ return USE_TYPE === m; }
+
+/* =========================================================
+   4) DOM cache (after utilities exist)
+   ========================================================= */
+var hero=$('#hero'), app=$('#app');
+var btnStartHero=$('#btnStartHero'), btnEnd=$('#btnEnd');
+var btnScale=$('#btnScale'), btnScaleHero=$('#btnScaleHero');
+var btnHelp = $('#btnHelp'), btnHelpHero = $('#btnHelpHero');
+var btnModeHero = document.querySelector('#btnModeHero');
+var btnModeApp  = document.querySelector('#btnModeApp');
+
+var labelChoose=$('#labelChoose'), fileInput=$('#file'), filePkg=$('#filePkg');
+var btnScan=$('#btnScan'), btnSaveTop=$('#btnSaveTop'), btnSaveBottom=$('#btnSaveBottom'),btnSave=$('#btnSave'), btnClear=$('#btnClear');
+var btnToggleRaw=$('#btnToggleRaw'), btnPasteRawNotes=$('#btnPasteRawNotes');
+var btnBack=$('#btnBack');
+var btnShowReview=$('#btnShowReview');
+
+var statusEl=$('#status'), busyOverlay=$('#busyOverlay'), busyMsg=$('#busyMsg'), toast=$('#toast');
+var photoCard=$('#photoCard'), preview=$('#preview'), cleanedCard=$('#cleanedCard'), rawCard=$('#rawCard');
+var pkgCard=$('#pkgCard'), pkgGallery=$('#pkgGallery'), pkgExisting=$('#pkgExisting');
+var reviewModal=$('#reviewModal'), queueGrid=$('#queueGrid'), btnCloseReview=$('#closeReview');
+var imgModal=$('#imgModal'), imgFull=$('#imgFull'), imgOpenNew=$('#imgOpenNew'), imgClose=$('#imgClose'), imgLoad=$('#imgLoad');
+
+var carrierPick=$('#carrierPick'), cd_tracking=$('#cd_tracking'),
+    trkPickWrap=$('#trkPickWrap'), trkPick=$('#trkPick'),
+    trkPasteWrap=$('#trkPasteWrap'), btnPasteRawTrk=$('#btnPasteRawTrk'), btnPasteParsedTrk=$('#btnPasteParsedTrk'), scratchHint=$('#scratchHint'),
+    cd_shipperName=$('#cd_shipperName'), cd_shipperAddress=$('#cd_shipperAddress'), cd_shipperPhone=$('#cd_shipperPhone'),
+    cd_consignee=$('#cd_consignee'), cd_consigneePhone=$('#cd_consigneePhone'), cd_forwarder=$('#cd_forwarder'),
+    namePickWrap=$('#namePickWrap'), namePick=$('#namePick'),
+    cd_weight=$('#cd_weight'), cd_len=$('#cd_len'), cd_wid=$('#cd_wid'), cd_hgt=$('#cd_hgt'), cd_date=$('#cd_date'), cd_ref=$('#cd_ref'), cd_pkg=$('#cd_pkg'),
+    cd_email=$('#cd_email'), cd_phone1=$('#cd_phone1'),
+    cd_additional=$('#cd_additional');
+
+var rawTableBody=$('#rawTableBody');
+var cd_labelType = document.querySelector('#cd_labelType');
+var labelTypeList = document.querySelector('#labelTypeList');
+var editRow = document.querySelector('#editRow');
+var notifyModal = $('#notifyModal'), notifyWho = $('#notifyWho');
+var notifyEmailBtn = $('#notifyEmailBtn'), notifyWABtn = $('#notifyWABtn');
+var notifyBothBtn = $('#notifyBothBtn'), notifyCloseBtn = $('#notifyCloseBtn');
+// 0) grab the hero title node
+var heroTitleEl = document.querySelector('.heroTitle');
+
+// 1) tweak applyUseType to swap hero copy + toast by mode
+const TOAST_KEY = 'modeToastShown:' + (USE_TYPE || 'ADMIN');
+
+function applyUseType(){
+  document.body.dataset.useType = USE_TYPE;
+
+  setVisible(btnShowReview, !isMode('MOBILE'));
+  setVisible(btnBack, false);
+
+  if (isReviewLike()) {
+    // hide the scan-focused banner
+    if (heroTitleEl) heroTitleEl.style.display = 'none';
+    // repurpose the hero button
+    if (btnStartHero) btnStartHero.textContent = 'Open Review Queue';
+    setStatus(USE_TYPE==='PRACTICE' ? 'Practice mode' : 'Review mode');
+
+    // one-shot toast to orient the reviewer
+    try {
+      if (!sessionStorage.getItem(TOAST_KEY)) {
+        showToast('Review mode: open the Review Queue to begin.', 2000);
+        sessionStorage.setItem(TOAST_KEY, '1');
+      }
+    } catch(_) {}
+  } else {
+    // admin/mobile: keep original banner
+    if (heroTitleEl) {
+      heroTitleEl.textContent = 'Ready to scan a label?';
+      heroTitleEl.style.display = '';
+    }
+    if (btnStartHero) btnStartHero.textContent = 'Start Session';
+    setStatus(isMode('MOBILE') ? 'Mobile mode' : 'Admin mode');
+  }
+
+  updateModeButtons();
+  applyScale(getScale());
+  try { console.log('USE_TYPE:', USE_TYPE); } catch(_) {}
+}
+
+
+
+/* =========================================================
+   5) App State (primitives only)
+   ========================================================= */
+var lastOcrLines=[], rawScratch={text:'',idx:-1};
+var dataUrl='';          // label as dataURL
+var loadedLabelUrl='';   // label URL (review-flow)
+var pkgDataUrls=[];      // up to 5 new photos
+var editingRow=0;        // >0 when finalizing a CAPTURED row
+var lightboxRow=0;       // row for current lightbox
+var cameFromQueue=false;
+var lastCarrierGuess='';
+var isBusy=false;
+var lastAnalyzeResult=null;
+var lastAutoLabelType = '';
+var queueCache = { list: [], byRow: new Map(), loaded:false, lastLoadedAt:0 };
+var lastScannedKey = '';
+var existingPkgUrls = [];
+// --- Hot snapshot from server (queue + dup index) ---
+var snapshot = { version:0, dupRef:{}, dupTrk:{}, captured:[] };
+
+/* =========================================================
+   6) Top-level mode/apply + help text
+   ========================================================= */
+function updateModeButtons(){
+  var t = (USE_TYPE || '').toUpperCase();
+  if (btnModeHero) btnModeHero.textContent = t;
+  if (btnModeApp)  btnModeApp.textContent  = t;
+}
+function getHelpTextForUseType(){
+  switch (USE_TYPE) {
+    case 'REVIEW':
+      return (
+`Review mode: 
+ Click on 'Review Queue' to display all the packages that need processing.
+ Click 'Load' on any package load and view the package information for review. If the load button is faded,  someone else is reviewing it.
+Edit the details where necessary. If you need more information from the label scan, click on "RAW" to see all the data scanned. Clicking on any box will automatically copy the data in that box.
+Click "Scan OCR" if the "RAW" data is corrupted or doesnt exist. 
+Click "Save" to save your changes.
+Click '← Back to Queue' - Back to listing of packages to process.
+Click 'End Session' - Close sessions.`
+      );
+    case 'MOBILE':
+      return (
+`Mobile mode: 
+Tap “Take a Photo of the Label” add up to 5 photos of the package, especially if there is damage or anything of concern. You must take at least 1 package photo.
+tap “Scan (OCR)” to extract text. Adjust the Cleaned Data fields as needed.
+Tap "RAW" to use raw data for editing.
+Tap "Save" to create a new record. Review Queue is disabled in this mode. Use “End Session” to reset the app for the next capture.`
+      );
+    default: // ADMIN
+      return (
+`Admin mode: 
+Full access. Capture flow—choose a label photo, add package photos, Scan (OCR), review the Cleaned Data, then Save to create or overwrite a record. Adjust display size with “Aa”.
+
+Review flow—open the Review Queue, click “Load” to claim and analyze a CAPTURED row, edit as needed, then Save to finalize. Use “← Back to Queue” to return. “End Session” clears your local cache and releases locks.`
+      );
+  }
+}
+function showHelp(){ alert(getHelpTextForUseType()); }
+
+
+/* =========================================================
+   7) UI feedback helpers (toast/busy/status/save buttons)
+   ========================================================= */
+function showToast(m,ms){ if(ms===void 0) ms=1200; toast.textContent=m; toast.classList.add('show'); setTimeout(()=>toast.classList.remove('show'), ms); }
+function showBusy(on,msg){ if(busyMsg) busyMsg.textContent=msg||''; busyOverlay.classList.toggle('show',!!on); }
+function setStatus(s){ if(statusEl) statusEl.textContent=s; }
+var saveButtons=[btnSaveTop,btnSave,btnSaveBottom];
+function setSaveDisabled(on){ saveButtons.forEach(b=>{ if(!b) return; b.disabled=!!on; if(on){b.setAttribute('aria-busy','true');}else{b.removeAttribute('aria-busy');} }); }
+function setSaveVisible(show){ setVisible(btnSaveTop, show); setVisible(btnSave, show);setVisible(btnSaveBottom, show); }
+/* =========================================================
+   7a) Action-button state (Scan/Clear)
+   ========================================================= */
+function currentLabelKey(){
+  return dataUrl ? ('local:' + dataUrl) :
+         (loadedLabelUrl ? ('loaded:' + loadedLabelUrl) : '');
+}
+function hasScannedCurrentLabel(){
+  const k = currentLabelKey();
+  return !!k && k === lastScannedKey && Array.isArray(lastOcrLines) && lastOcrLines.length > 0;
+}
+function isClearApplicable(){
+  // any meaningful content in the form or images?
+  const hasLabel   = !!(dataUrl || loadedLabelUrl);
+  const hasPkgs    = pkgDataUrls.length > 0;
+  const hasRaw     = Array.isArray(lastOcrLines) && lastOcrLines.length > 0;
+  const fields = [
+    cd_tracking, cd_shipperName, cd_shipperAddress, cd_shipperPhone,
+    cd_consignee, cd_consigneePhone, cd_forwarder, cd_email, cd_phone1,
+    cd_weight, cd_len, cd_wid, cd_hgt, cd_date, cd_ref, cd_pkg, cd_additional, cd_labelType
+  ];
+  const anyField = fields.some(el => el && String(el.value || '').trim().length > 0);
+  return hasLabel || hasPkgs || hasRaw || anyField;
+}
+function hasOcrForCurrentLabel(){
+  const k = currentLabelKey();
+  return !!k && k === lastScannedKey && Array.isArray(lastOcrLines) && lastOcrLines.length > 0;
+}
+function updateActionButtons(){
+  const showScan = !!currentLabelKey() && !hasOcrForCurrentLabel();
+  setVisible(btnScan, showScan);
+  setVisible(btnClear, isClearApplicable());
+
+  // Save only when (new capture or review overwrite) AND OCR was done for this label
+  const canSave = (editingRow > 0 || pkgDataUrls.length > 0) && hasOcrForCurrentLabel();
+  setSaveVisible(canSave);
+}
+
+/* =========================================================
+   8) Raw panel + gallery helpers
+   ========================================================= */
+function syncRawToggleLabel(){ var isShowing = editRow.classList.contains('dual'); btnToggleRaw.textContent = isShowing ? 'Hide Raw' : 'Show Raw'; }
+function updateLabelChooseText(){ var hasLabel = !!(dataUrl || loadedLabelUrl); labelChoose.textContent = hasLabel ? 'Change Label Photo' : 'Take A Photo of the Label'; }
+
+function renderSheet(lines,tbody){
+  var arr=Array.isArray(lines)?lines:[];
+  if(!arr.length){
+    tbody.innerHTML='<tr><td class="colNum">–</td><td>(empty)</td></tr>';
+    btnToggleRaw.style.display='none'; syncRawToggleLabel(); return;
+  }
+  var out=''; for(var i=0;i<arr.length;i++){ var t=String(arr[i]); out+='<tr data-idx="'+i+'"><td class="colNum">'+(i+1)+'</td><td>'+escapeHtml(t)+'</td></tr>'; }
+  tbody.innerHTML=out; updateSelectedRow(tbody); btnToggleRaw.style.display=''; syncRawToggleLabel();
+}
+function updateSelectedRow(tbody){
+  var rows=tbody.querySelectorAll('tr[data-idx]');
+  for(var i=0;i<rows.length;i++){ var r=rows[i]; var idx=parseInt(r.getAttribute('data-idx'),10); if(idx===rawScratch.idx) r.classList.add('selected'); else r.classList.remove('selected'); }
+  refreshPasteHelpers();
+}
+function refreshPasteHelpers(){ setVisible(btnPasteRawNotes, !!rawScratch.text); }
+
+function renderPkgGallery(){
+  var html=''; for(var i=0;i<pkgDataUrls.length;i++){
+    var src=pkgDataUrls[i];
+    html+='<div class="thumb"><img src="'+src+'" alt="pkg '+(i+1)+'"><button type="button" class="btn btnSmall danger" data-del="'+i+'">×</button></div>';
+  }
+  pkgGallery.innerHTML=html;
+}
+
+/* =========================================================
+   9) Contact helpers + autofill
+   ========================================================= */
+function resetMatchBadge(){ var el=$('#matchBadge'); if(!el) return; el.textContent=''; el.classList.remove('badge--ok'); }
+function showMatchPending(){ var el=$('#matchBadge'); if(!el) return; el.textContent='Checking…'; el.classList.remove('badge--ok'); }
+function showMatchBadge(ok){ var el=$('#matchBadge'); if(!el) return; el.textContent=ok?'Match found':'No match'; if(ok) el.classList.add('badge--ok'); else el.classList.remove('badge--ok'); }
+function setContacts(email, phone, isAuto){
+  cd_email.value  = email || '';
+  cd_phone1.value = phone || '';
+  if (isAuto) { cd_email.dataset.autofilled='1'; cd_phone1.dataset.autofilled='1'; }
+  else { delete cd_email.dataset.autofilled; delete cd_phone1.dataset.autofilled; }
+}
+function clearContactsIfAuto(){
+  if (cd_email.dataset.autofilled === '1')  cd_email.value  = '';
+  if (cd_phone1.dataset.autofilled === '1') cd_phone1.value = '';
+  delete cd_email.dataset.autofilled; delete cd_phone1.dataset.autofilled;
+}
+
+/* =========================================================
+  10) Cleaned form helpers
+   ========================================================= */
+// Cache the latest duplicate check so we can reuse it on Save
+var lastDupResult = null;
+function _norm(s){ return String(s||'').trim().toUpperCase(); }
+function localDuplicateCheck(ref, trk){
+  if (!snapshot || !snapshot.version) return null; // unknown
+  const R = String(ref||'').trim().toUpperCase();
+  const T = String(trk||'').trim().toUpperCase();
+
+  if (R && snapshot.dupRef && snapshot.dupRef[R]) {
+    return { found:true, by:'REF', row:Number(snapshot.dupRef[R]) };
+  }
+  if (T && snapshot.dupTrk && snapshot.dupTrk[T]) {
+    return { found:true, by:'TRACKING', row:Number(snapshot.dupTrk[T]) };
+  }
+  return { found:false };
+}
+function _dupMatchesCache(ref, trk){
+  return !!(lastDupResult &&
+            _norm(ref) === _norm(lastDupResult.ref) &&
+            _norm(trk) === _norm(lastDupResult.trk));
+}
+
+// === Add after your utility functions ===
+function hasValidEmail(s){
+  s = String(s||'').trim();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+}
+function hasValidPhone(s){
+  // keep this simple; tweak for your numbering plan
+  const digits = String(s||'').replace(/\D+/g,'');
+  return digits.length >= 8;
+}
+
+// Auto-return to queue when notifications are done (or if none to send)
+const AUTO_RETURN_AFTER_NOTIFY = true;
+
+function autoReturnToQueue(){
+  if (document.body.dataset.fromQueue === '1' || isReviewLike()) {
+    openReview({ force: true });
+  } else {
+    resetToHero();
+  }
+}
+// --- WhatsApp-safe sanitizers ---
+function sanitizeForWA(x){
+  return String(x || '')
+    .replace(/[\r\n]+/g, ' ')  // no newlines in variables
+    .replace(/\s{2,}/g, ' ')   // collapse runs of spaces
+    .replace(/\u200B/g, '')    // strip zero-widths
+    .trim();
+}
+function sanitizeSnapshot(s){
+  const out = { ...(s || {}) };
+
+  // Required-ish variables used in WA templates
+  out.customer  = sanitizeForWA(out.customer) || 'Customer';
+  out.consignee = out.customer; // keep alias in sync
+  out.tracking  = sanitizeForWA(out.tracking);
+  out.ref       = sanitizeForWA(out.ref);
+  out.forwarder = sanitizeForWA(out.forwarder);
+
+  // Keep emails/phones as-is (no newlines anyway)
+  // Don’t mutate long-form fields you only use in email body.
+
+  return out;
+}
+function clearCleanedFields(){
+  cd_tracking.value=''; cd_shipperName.value=''; cd_shipperAddress.value=''; cd_shipperPhone.value='';
+  cd_consignee.value=''; cd_consigneePhone.value=''; cd_email.value=''; cd_phone1.value='';
+  cd_weight.value=''; cd_len.value=''; cd_wid.value=''; cd_hgt.value='';
+  cd_date.value=''; cd_ref.value=''; cd_pkg.value=''; cd_additional.value='';
+  cd_labelType.value = '';
+  if (cd_forwarder) cd_forwarder.value = '';
+  lastAutoLabelType = '';
+  namePickWrap.style.display='none'; namePick.innerHTML='';
+  trkPickWrap.style.display='none'; trkPick.innerHTML='';
+  trkPasteWrap.style.display='none'; scratchHint.textContent='';
+  carrierPick.value='AUTO'; delete carrierPick.dataset.userForced;
+  resetMatchBadge();
+  rawScratch={text:'',idx:-1};
+  refreshPasteHelpers();
+}
+
+/* =========================================================
+  11) Queue UI + Cache helpers
+   ========================================================= */
+function updateQueueUi(){
+  var fromQueue=!!document.body.dataset.fromQueue;
+  btnShowReview.textContent=fromQueue?'← Back to Queue':'Review Queue';
+  setVisible(btnBack, fromQueue);
+}
+function cacheKey(){ return 'queueCache:' + (MODE || 'ADMIN'); }
+
+function clearQueueCache(){
+  queueCache = { list: [], byRow: new Map(), loaded:false, lastLoadedAt:0 };
+  try { sessionStorage.removeItem(cacheKey()); } catch(_) {}
+}
+
+function setQueueCache(rows){
+  dbg('setQueueCache: incoming', summarizeRows(rows));
+  queueCache.list   = Array.isArray(rows) ? rows : [];
+  queueCache.byRow  = new Map(queueCache.list.map(r => [Number(r.row), r]));
+  queueCache.loaded = true;
+  queueCache.lastLoadedAt = Date.now();
+  try {
+    // Only persist if there is at least 1 item
+    if (queueCache.list.length) {
+      sessionStorage.setItem(cacheKey(), JSON.stringify(queueCache.list));
+    } else {
+      sessionStorage.removeItem(cacheKey());
+    }
+  } catch(e){}
+  dbg('setQueueCache: stored', { loaded: queueCache.loaded, listLen: queueCache.list.length });
+}
+
+function loadQueueCacheFromSession(){
+  dbg('loadQueueCacheFromSession: start');
+  try {
+    var raw = sessionStorage.getItem(cacheKey());
+    dbg('loadQueueCacheFromSession: raw length', raw ? raw.length : 0);
+    if (!raw) return;
+    var list = JSON.parse(raw);
+    dbg('loadQueueCacheFromSession: parsed', summarizeRows(list));
+    setQueueCache(list);
+  } catch(e){ dbg('loadQueueCacheFromSession: ERROR', e && e.message || e); }
+}
+function removeFromQueueCache(row){
+  dbg('removeFromQueueCache', { row });
+  row = Number(row||0);
+  if (!row) return;
+  if (queueCache.byRow.has(row)){
+    queueCache.byRow.delete(row);
+    queueCache.list = queueCache.list.filter(x => Number(x.row) !== row);
+    try { sessionStorage.setItem(cacheKey(), JSON.stringify(queueCache.list)); } catch(e){}
+  }
+  renderQueueFromCache();
+  dbg('removeFromQueueCache: after', { listLen: queueCache.list.length });
+}
+function maybeRefreshReview(){
+  if (reviewModal.classList.contains('show')) renderQueueFromCache();
+}
+function formatQueueTimestamp(ts){
+  const s = String(ts||'').trim();
+  if (!s) return '';
+
+  // epoch seconds / ms
+  if (/^\d{10,13}$/.test(s)) {
+    const ms = s.length === 13 ? Number(s) : Number(s) * 1000;
+    const d = new Date(ms);
+    return isNaN(d) ? s : d.toLocaleString();
+  }
+
+  // Normalize "...-0400" → "...-04:00" for broad browser support
+  const m = s.match(/^(.*T\d{2}:\d{2}:\d{2})([+-]\d{2})(\d{2})$/);
+  const iso = m ? `${m[1]}${m[2]}:${m[3]}` : s;
+
+  const d = new Date(iso);
+  return isNaN(d) ? s : d.toLocaleString();
+}
+function normalizeDateInputToYMD(s){
+  s = String(s||'').trim();
+  if (!s) return '';
+
+  // mm/dd/yy or mm/dd/yyyy
+  let m = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})$/);
+  if (m) {
+    let mm = +m[1], dd = +m[2], yy = +m[3];
+    if (yy < 100) yy += 2000;
+    const MM = String(mm).padStart(2,'0');
+    const DD = String(dd).padStart(2,'0');
+    return `${yy}-${MM}-${DD}`;
+  }
+
+  // dd-MON (assume current year)
+  m = s.match(/^(\d{1,2})-(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)$/i);
+  if (m) {
+    const MAP = {JAN:'01',FEB:'02',MAR:'03',APR:'04',MAY:'05',JUN:'06',JUL:'07',AUG:'08',SEP:'09',OCT:'10',NOV:'11',DEC:'12'};
+    const dd = String(+m[1]).padStart(2,'0');
+    const mm = MAP[m[2].toUpperCase()];
+    const yy = new Date().getFullYear();
+    return mm ? `${yy}-${mm}-${dd}` : s;
+  }
+
+  // Already YMD?
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+
+  return s; // fallback: keep what the user typed
+}
+function renderQueueFromCache(){
+  dbg('renderQueueFromCache: state', {
+    loaded: queueCache.loaded,
+    listLen: queueCache.list.length,
+    byRowSize: queueCache.byRow instanceof Map ? queueCache.byRow.size : 'n/a'
+  });
+  if(!queueCache.list.length){
+    queueGrid.innerHTML = '<div class="queueItem"><div class="meta">No captured rows</div></div>';
+    return;
+  }
+  var html = '';
+  for (var i=0;i<queueCache.list.length;i++){
+    var r = queueCache.list[i];
+    var url = r.labelUrl || '';
+    var ts  = formatQueueTimestamp(r.timestamp);
+    var locked = !!r.lockedBy;
+    var noteShort = (r.notes||'').trim();
+    if (noteShort.length>120) noteShort = noteShort.slice(0,120)+'…';
+    html += '<div class="queueItem" role="listitem" data-queue-row="'+r.row+'">'+
+              (url?('<img src="'+escapeHtml(url)+'" alt="Label preview" data-zoom="'+r.row+'">'):'')+
+              '<div class="meta">'+
+                (ts?('<div><strong>Captured:</strong> '+escapeHtml(ts)+'</div>'):'')+
+                (noteShort?('<div><strong>Notes:</strong> '+escapeHtml(noteShort)+'</div>'):'')+
+              '</div>'+
+              '<div class="actions">'+
+                '<button class="btn btnSmall ok" data-load="'+r.row+'" '+(locked?'disabled':'')+'>'+
+                (locked ? 'Locked' : 'Load') +
+               '</button>'+  (url?('<a class="btn btnSmall alt" href="'+escapeHtml(url)+'" target="_blank" rel="noopener">Open</a>'):'')+
+                '<button class="btn btnSmall danger" data-delete="'+r.row+'" style="float:right">×</button>'+
+              '</div>'+ (locked ? '<div class="muted">Locked by '+escapeHtml(r.lockedBy)+'</div>' : '') +
+            '</div>';
+  }
+  queueGrid.innerHTML = html;
+  if(!queueCache.list.length){
+    dbg('renderQueueFromCache: EMPTY — likely snapshot/parse/shape issue');
+  } else {
+    dbg('renderQueueFromCache: rendered items');
+  }
+}
+try {
+  Object.defineProperty(window, 'keepQueue', {
+    get(){ return !!(document.body && document.body.dataset && document.body.dataset.fromQueue === '1'); },
+    set(v){
+      if (!document.body) return;
+      if (v) document.body.dataset.fromQueue = '1';
+      else   delete document.body.dataset.fromQueue;
+    },
+    configurable: true
+  });
+} catch (e) {
+  // Fallback if defineProperty fails (very rare)
+  window.keepQueue = false;
+}
+function applySnapshotToQueueCache(snap){
+  dbg('applySnapshotToQueueCache: start', { captured: Array.isArray(snap?.captured) ? snap.captured.length : 0 });
+  if (!snap || !Array.isArray(snap.captured)) return;
+
+  const list = snap.captured.map(r => {
+    let cleaned;     // full analyzer result if present
+    let ocr;         // { text, feature? }
+
+    try {
+      const j = r.ocrJson ? JSON.parse(String(r.ocrJson)||'{}') : null;
+
+      // Prefer a fully saved analyzer payload
+      if (j && j.cleaned) {
+        cleaned = j.cleaned;
+      } else if (j && j.algSnapshot) {
+        // If you previously stored the whole analyzer result under algSnapshot, use it as-is
+        cleaned = j.algSnapshot;
+        // If algSnapshot is a different shape, adapt here (or fall back to your extractor):
+        // cleaned = extractCleanedFromAnalyze(j.algSnapshot);
+      }
+
+      if (j && j.ocr && j.ocr.text) {
+        ocr = { text: String(j.ocr.text), feature: (j.ocr.feature || 'DOCUMENT_TEXT_DETECTION') };
+      }
+    } catch(_) {}
+
+    return {
+      row: Number(r.row)||0,
+      labelUrl: r.labelUrl||'',
+      notes: r.notes||'',
+      timestamp: r.timestamp||'',
+      ocrJson: r.ocrJson||'',
+      lockedBy: r.lockedBy||'',
+      lockedUntil: r.lockedUntil||'',
+      packageUrls: Array.isArray(r.packageUrls) ? r.packageUrls : [],
+      // ✅ Store exactly what the hydrator/loader expect:
+      cleaned: cleaned,   // <-- full analyzer result
+      ocr: ocr            // <-- parsed OCR text (skips re-OCR)
+    };
+  });
+
+  setQueueCache(list);
+  try { schedulePrefetch(); } catch(_) {}  // <-- kickoff immediately, not only from modal
+
+  // Seed the warmed set from items that already have cleaned payloads
+  _warmCleaned.clear();
+  for (const it of queueCache.list) {
+    if (it.cleaned) _warmCleaned.add(Number(it.row||0));
+  }
+  loadWarmCache();
+  _trimWarmToLimit();
+
+  dbg('applySnapshotToQueueCache: done', summarizeRows(queueCache.list));
+}
+
+function fetchSnapshot(force){
+  dbg('fetchSnapshot: start', { force, MODE, USE_TYPE });
+  return new Promise(resolve => {
+    google.script.run
+      .withSuccessHandler(raw => {
+        dbg('fetchSnapshot: raw type', { t: Object.prototype.toString.call(raw), keys: raw && Object.keys(raw) });
+        const snap = normalizeSnapshot(raw);
+        window.snapshot = snap; // keep for console inspection
+        dbg('fetchSnapshot: normalized', { version: snap.version, captured: snap.captured.length });
+
+        const stale = !queueCache.loaded || !queueCache.list.length || (Date.now() - (queueCache.lastLoadedAt || 0) > 30_000);
+        if (force || stale) {
+          applySnapshotToQueueCache(snap);
+        }
+        resolve(snap);
+      })
+      .withFailureHandler(err => {
+        dbg('fetchSnapshot: FAILURE', err && err.message || err);
+        resolve({ captured: [] });
+      })
+      .getHotSnapshot({ mode: MODE, force: !!force });
+  });
+}
+function persistWarmCache(){
+  try {
+    const rows = queueCache.list.map(x => Number(x.row||0));
+    const warmed = rows.filter(r => _warmCleaned.has(r))
+      .map(r => queueCache.byRow.get(r))
+      .filter(Boolean)
+      .map(c => ({
+        row: c.row,
+        ocr: c.ocr || null,
+        cleaned: c.cleaned || null,
+        labelUrl: c.labelUrl || '',
+        packageUrls: Array.isArray(c.packageUrls) ? c.packageUrls : []
+      }));
+    sessionStorage.setItem(cacheKey()+':warm', JSON.stringify(warmed));
+  } catch(_) {}
+}
+
+function loadWarmCache(){
+  try {
+    const raw = sessionStorage.getItem(cacheKey()+':warm');
+    if (!raw) return;
+    const warmed = JSON.parse(raw);
+    for (const c of warmed) {
+      const r = Number(c.row||0);
+      if (!r) continue;
+      const cur = queueCache.byRow.get(r) || { row:r };
+      queueCache.byRow.set(r, { ...cur, ...c });
+      if (c.cleaned) _warmCleaned.add(r);
+    }
+  } catch(_) {}
+}
+function fetchQueueAndCache(opts){
+  const force = !!(opts && opts.force);
+  dbg('fetchQueueAndCache: begin', { force });
+
+  const hasUsableCache = queueCache.loaded && queueCache.list.length > 0;
+  let showedSpinner = false;
+
+  if (!hasUsableCache) {           // ✅ don’t flash spinner if we already have items to render
+    showBusy(true, 'Loading queue…');
+    showedSpinner = true;
+  }
+
+  fetchSnapshot(force).then(snap => {
+    dbg('fetchQueueAndCache: after snapshot', { captured: Array.isArray(snap?.captured) ? snap.captured.length : null });
+
+    if (showedSpinner) showBusy(false);
+    renderQueueFromCache();
+    schedulePrefetch();
+
+    if (!snap || !Array.isArray(snap.captured) || snap.captured.length === 0) {
+      dbg('fetchQueueAndCache: fallback to listCaptured');
+
+      if (!showedSpinner) {        // only show now if we truly need it
+        showBusy(true, 'Loading queue…');
+        showedSpinner = true;
+      }
+
+      google.script.run
+        .withSuccessHandler(rows => {
+          dbg('listCaptured: SUCCESS', summarizeRows(rows));
+          if (showedSpinner) showBusy(false);
+          setQueueCache(Array.isArray(rows) ? rows : []);
+          renderQueueFromCache();
+          schedulePrefetch();
+        })
+        .withFailureHandler(err => {
+          dbg('listCaptured: FAILURE', err && err.message || err);
+          if (showedSpinner) showBusy(false);
+          alert((err && err.message) || err || 'Failed to load queue');
+        })
+        .listCaptured({ mode: MODE, limit: 1000 });
+    }
+  });
+}
+
+/* =========================================================
+  12) Session transitions
+   ========================================================= */
+function resetToHero(){
+  dbg('clearQueueCache');
+  if (!keepQueue) clearQueueCache();  
+  app.style.display='none'; hero.style.display='flex';
+  dataUrl=''; loadedLabelUrl=''; lastOcrLines=[]; pkgDataUrls=[];
+  if(preview){ preview.src=''; preview.style.display='none'; }
+  setVisible(labelChoose,false);
+  setVisible(btnScan,false);
+  setVisible(btnEnd,false);
+  setSaveVisible(false);
+  if(fileInput) fileInput.value=''; if(filePkg) filePkg.value='';
+  setVisible(pkgCard,false); setVisible(editRow,false); setVisible(photoCard,false);
+  editRow.classList.remove('dual'); editRow.classList.add('single'); btnToggleRaw.textContent='Show Raw';
+  if(pkgExisting) pkgExisting.innerHTML='';
+  cd_labelType.value=''; lastAutoLabelType='';
+  if (carrierPick) { carrierPick.value='AUTO'; delete carrierPick.dataset.userForced; }
+  clearCleanedFields(); renderPkgGallery(); renderSheet([], rawTableBody);
+  applyScale(getScale()); setStatus('Ready'); setSaveDisabled(false);
+  editingRow=0; lastCarrierGuess='';
+  closeReview(); closeImg();
+  delete document.body.dataset.fromQueue;
+  updateQueueUi(); syncRawToggleLabel();
+  lastScannedKey = '';
+  updateActionButtons();
+}
+
+function enterApp(){
+  hero.style.display = 'none';
+  app.style.display  = 'block';
+
+  if (isReviewLike()) {
+    setVisible(labelChoose, false);
+    setVisible(btnScan,    false);
+    setVisible(btnEnd,     true);
+    setVisible(btnClear,   false);
+    setVisible(pkgCard,    false);
+
+    setVisible(photoCard, false);
+    setVisible(editRow,   false);
+    cleanedCard.style.display = '';
+    rawCard.style.display     = '';
+
+    setSaveVisible(false);
+    updateLabelChooseText();
+    setStatus(USE_TYPE==='PRACTICE' ? 'Practice mode' : 'Review mode');
+  } else {
+    // existing ADMIN/MOBILE path…
+    setVisible(labelChoose,true);
+    setVisible(btnScan,false);
+    setVisible(btnEnd,true);
+    setSaveVisible(false);
+    setVisible(photoCard, false);
+    setVisible(editRow, false);
+    cleanedCard.style.display = '';
+    rawCard.style.display = '';
+    updateLabelChooseText();
+    setStatus('Awaiting photo…');
+  }
+  updateActionButtons();
+}
+/* =========================================================
+  13) Label type helpers
+   ========================================================= */
+function setLabelTypeOptions(opts){
+  if (!labelTypeList) return;
+  const seen = new Set();
+  labelTypeList.innerHTML = (opts || [])
+    .map(s => String(s || '').trim().toUpperCase())
+    .filter(s => s && !seen.has(s) && seen.add(s))
+    .sort((a,b)=>a.localeCompare(b))
+    .map(v => `<option value="${escapeHtml(v)}">`)
+    .join('');
+}
+function refreshLabelTypesPreserveSelection(){
+  const current = (cd_labelType?.value || '').trim().toUpperCase();
+  google.script.run
+    .withSuccessHandler(list => {
+      setLabelTypeOptions(Array.isArray(list) ? list : []);
+      if (current) cd_labelType.value = current;
+    })
+    .withFailureHandler(() => {})
+    .listLabelTypes();
+}
+function loadLabelTypes(){
+  google.script.run
+    .withSuccessHandler(list => setLabelTypeOptions(Array.isArray(list) ? list : []))
+    .withFailureHandler(()=>{})
+    .listLabelTypes();
+}
+function upsertLabelType(type, source){
+  if(!type) return;
+  google.script.run
+    .withSuccessHandler(res => { if(res && res.created){ showToast('New label type saved'); loadLabelTypes(); } })
+    .withFailureHandler(()=>{})
+    .upsertLabelType(type, source||'ui');
+}
+
+/* =========================================================
+  13.5) Message Modal
+  ========================================================== */
+let lastNotifySnapshot = null;
+// Replace your fadeAway with this version + add resurrectButton
+function fadeAway(btn){
+  if (!btn) return;
+  btn.dataset.sent = '1';
+  btn.disabled = true;
+  btn.classList.add('fade10');
+  void btn.offsetWidth; // reflow
+  btn.classList.add('go');
+  const tid = setTimeout(() => {
+    btn.classList.add('hidden');
+    maybeCloseNotifyModal();
+  }, 10000);
+  btn.dataset.tid = String(tid);
+}
+function resurrectButton(btn, label){
+  if (!btn) return;
+  const tid = Number(btn.dataset.tid || 0);
+  if (tid) { clearTimeout(tid); }
+  btn.classList.remove('hidden','go','fade10');
+  btn.disabled = false;
+  btn.dataset.sent = '';
+  btn.dataset.tid = '';
+  if (label) btn.textContent = label;
+}
+function openNotifyModal(snap){
+  if (!snap) return;
+  // normalize fields
+  const email = String(snap.email || '').trim();
+  // accept either customer phone or consignee phone, raw (backend will add +1)
+  const phone = String(snap.phone || snap.consigneePhone || '').trim();
+
+  const hasEmail = hasValidEmail(email);
+  const hasWA    = hasValidPhone(phone);
+
+  // If literally nothing is valid, don't open
+  if (!hasEmail && !hasWA) return;
+
+  lastNotifySnapshot = { ...snap, email, phone };
+
+  // Who line
+  if (notifyWho) {
+    const parts = [];
+    if (snap.customer) parts.push(snap.customer);
+    if (hasEmail)      parts.push(email);
+    if (hasWA)         parts.push(phone);
+    notifyWho.textContent = parts.join(' • ');
+  }
+
+  // Show/hide with real visibility (not just a CSS class)
+  setVisible(notifyEmailBtn, hasEmail);
+  setVisible(notifyWABtn,    hasWA);
+  setVisible(notifyBothBtn,  hasEmail && hasWA);
+
+  // Reset buttons
+  [notifyEmailBtn, notifyWABtn, notifyBothBtn].forEach(b=>{
+    if(!b) return;
+    b.disabled = false;
+    b.dataset.sent = '';
+    b.classList.remove('fade10','go');
+    // ensure they’re visible again if applicable
+    // (setVisible above already did, but clearing classes is good hygiene)
+    if (b === notifyBothBtn) b.textContent = 'Send Both';
+    else if (b === notifyWABtn) b.textContent = 'Notify by WhatsApp';
+    else b.textContent = 'Notify by Email';
+  });
+
+  notifyModal.classList.add('show');
+  notifyModal.setAttribute('aria-hidden','false');
+}
+function closeNotifyModal(){
+  notifyModal.classList.remove('show');
+  notifyModal.setAttribute('aria-hidden','true');
+  if (AUTO_RETURN_AFTER_NOTIFY) autoReturnToQueue();
+}
+function visibleAndAlive(btn){
+  if (!btn) return false;
+  const style = window.getComputedStyle(btn);
+  const visible = style.display !== 'none' && style.visibility !== 'hidden';
+  return visible && !btn.dataset.sent;
+}
+function maybeCloseNotifyModal(){
+  const alive = [notifyEmailBtn, notifyWABtn, notifyBothBtn].some(visibleAndAlive);
+  if (!alive) closeNotifyModal();
+}
+
+notifyCloseBtn.addEventListener('click', closeNotifyModal);
+
+// EMAIL — single channel
+notifyEmailBtn.addEventListener('click', function(){
+  if (!lastNotifySnapshot || notifyEmailBtn.dataset.sent) return;
+  notifyEmailBtn.disabled = true;
+  notifyEmailBtn.textContent = 'Sending…';
+  // start visual fade now
+  notifyEmailBtn.classList.add('fade10'); void notifyEmailBtn.offsetWidth; notifyEmailBtn.classList.add('go');
+
+  google.script.run
+    .withSuccessHandler(msg => {
+      showToast(String(msg || 'Email sent'));
+      notifyEmailBtn.textContent = 'Sent';
+      fadeAway(notifyEmailBtn);
+
+      // also fade "Send Both" if still available
+      if (notifyBothBtn && visibleAndAlive(notifyBothBtn)) {
+        fadeAway(notifyBothBtn);
+      }
+    })
+    .withFailureHandler(err => {
+      alert((err && err.message) || err);
+      // undo the sending fade/disable on failure
+      resurrectButton(notifyEmailBtn, 'Notify by Email');
+    })
+    .notifyEmailAfterSave(lastNotifySnapshot);
+});
+
+// WHATSAPP — single channel
+notifyWABtn.addEventListener('click', function(){
+  if (!lastNotifySnapshot || notifyWABtn.dataset.sent) return;
+  notifyWABtn.disabled = true;
+  notifyWABtn.textContent = 'Sending…';
+  // start visual fade now
+  notifyWABtn.classList.add('fade10'); void notifyWABtn.offsetWidth; notifyWABtn.classList.add('go');
+
+  google.script.run
+    .withSuccessHandler(r => {
+      showToast((r && r.message) || 'WhatsApp sent/queued.');
+      notifyWABtn.textContent = 'Sent';
+      fadeAway(notifyWABtn);
+
+      // also fade "Send Both" if still available
+      if (notifyBothBtn && visibleAndAlive(notifyBothBtn)) {
+        fadeAway(notifyBothBtn);
+      }
+    })
+    .withFailureHandler(err => {
+      alert((err && err.message) || err);
+      // undo the sending fade/disable on failure
+      resurrectButton(notifyWABtn, 'Notify by WhatsApp');
+    })
+    .notifyWhatsAppAfterSave(lastNotifySnapshot);
+});
+
+// BOTH — unchanged flow, but starts fading immediately and resurrects on error
+notifyBothBtn.addEventListener('click', function(){
+  if (!lastNotifySnapshot || notifyBothBtn.dataset.sent) return;
+  notifyBothBtn.disabled = true;
+  notifyBothBtn.textContent = 'Sending…';
+  // start visual fade now
+  notifyBothBtn.classList.add('fade10'); void notifyBothBtn.offsetWidth; notifyBothBtn.classList.add('go');
+
+  const doEmail = visibleAndAlive(notifyEmailBtn);
+  const doWA    = visibleAndAlive(notifyWABtn);
+
+  const onDone = () => { notifyBothBtn.textContent = 'Sent'; fadeAway(notifyBothBtn); };
+  const onErr  = (err) => {
+    alert((err && err.message) || err);
+    // undo the sending fade/disable on failure
+    resurrectButton(notifyBothBtn, 'Send Both');
+  };
+
+  const sendEmail = () => new Promise((resolve,reject)=>{
+    if (!doEmail) return resolve('skip email');
+    google.script.run
+      .withSuccessHandler(()=>{ fadeAway(notifyEmailBtn); resolve('email'); })
+      .withFailureHandler(reject)
+      .notifyEmailAfterSave(lastNotifySnapshot);
+  });
+
+  const sendWA = () => new Promise((resolve,reject)=>{
+    if (!doWA) return resolve('skip wa');
+    google.script.run
+      .withSuccessHandler(()=>{ fadeAway(notifyWABtn); resolve('wa'); })
+      .withFailureHandler(reject)
+      .notifyWhatsAppAfterSave(lastNotifySnapshot);
+  });
+
+  // Chain them
+  sendEmail().then(sendWA).then(onDone).catch(onErr);
+});
+
+// =========================================================
+// 13.9) Prefetch Pool: keep ~10 items hot with OCR ready
+// =========================================================
+const PREFETCH_POOL_SIZE = 14;
+const PREFETCH_CONCURRENCY = 4;
+let _prefetchInFlight = 0;
+let _prefetchQueue = [];
+const _prefetched = new Set(); // rows we fully prefetched (labelUrl + ocr)
+// ===== WARM CACHE (max 10 fully-ready rows) =====
+const MAX_WARM_CACHE = 12;        // keep at most 10 fully warmed rows (OCR + cleaned)
+const _warmCleaned = new Set();   // rows that have cleaned cached
+
+function _rowIsWarmed(r){
+  const row = Number(r || 0);
+  if (!row) return false;
+  const c = queueCache.byRow.get(row);
+  return !!(c && (c.ocr?.text || c.ocrJson) && c.cleaned);
+}
+function _markWarmed(row, cleanedOk){
+  const r = Number(row || 0);
+  if (!r) return;
+  if (cleanedOk) _warmCleaned.add(r);
+}
+function _trimWarmToLimit(){
+  // Maintain only the first MAX_WARM_CACHE rows (queue order) as warmed
+  const order = queueCache.list.map(x => Number(x.row || 0));
+  const warmedInOrder = order.filter(r => _warmCleaned.has(r));
+  if (warmedInOrder.length <= MAX_WARM_CACHE) return;
+
+  // drop extras from the tail
+  for (let i = MAX_WARM_CACHE; i < warmedInOrder.length; i++){
+    _warmCleaned.delete(warmedInOrder[i]);
+    // keep cached data; just stop counting it as part of the warm budget
+  }
+}
+
+function schedulePrefetch() {
+  dbg('schedulePrefetch: start', { listLen: queueCache.list.length });
+  if (!queueCache.list || !queueCache.list.length) return;
+
+  // Candidates: unlocked, not editing, NOT already warm with cleaned data
+  const cand = [];
+  for (const r of queueCache.list) {
+    const row = Number(r.row || 0);
+    if (!row) continue;
+    if (row === editingRow) continue;
+    if (r.lockedBy) continue;
+
+    const cc = queueCache.byRow.get(row);
+    const warmed = _rowIsWarmed(row);
+    if (!warmed) cand.push(row);
+  }
+
+  // keep a pool up to MAX_WARM_CACHE
+  const take = cand.slice(0, Math.min(PREFETCH_POOL_SIZE, MAX_WARM_CACHE));
+  const existing = new Set(_prefetchQueue);
+  for (const row of take) if (!existing.has(row)) _prefetchQueue.push(row);
+
+  pumpPrefetch();
+  _trimWarmToLimit();
+  dbg('schedulePrefetch: queue', { qLen: _prefetchQueue.length, inFlight: _prefetchInFlight, warmed: _warmCleaned.size });
+}
+
+// Top-up by N (used after successful save)
+function topUpPrefetch(n){
+  if (!n || n<1) n = 1;
+  const need = Math.max(0, Math.min(n, MAX_WARM_CACHE - _warmCleaned.size));
+  if (!need) return;
+  schedulePrefetch(); // will enqueue next candidates & pump
+}
+
+function pumpPrefetch() {
+  while (_prefetchInFlight < PREFETCH_CONCURRENCY && _prefetchQueue.length) {
+    const row = _prefetchQueue.shift();
+    _prefetchInFlight++;
+    prefetchOne(row).finally(() => {
+      _prefetchInFlight--;
+      pumpPrefetch();
+    });
+  }
+}
+
+function prefetchOne(row) {
+  dbg('prefetchOne: row', row);
+  return new Promise((resolve) => {
+    const r = Number(row||0);
+
+    // If already warmed with cleaned, we're done
+    const cached0 = queueCache.byRow.get(r);
+    if (cached0 && (cached0.cleaned && (cached0.ocr?.text || cached0.ocrJson))) {
+    _markWarmed(r, true); _trimWarmToLimit();
+    return resolve();
+  }
+
+    // helper to analyze text -> cleaned and store
+    function analyzeAndStore(lines, labelUrl){
+      if (!Array.isArray(lines) || !lines.length) return resolve();
+
+      google.script.run
+        .withSuccessHandler((result) => {
+          const c = queueCache.byRow.get(r) || { row:r, labelUrl: labelUrl||'' };
+          c.ocr = c.ocr || { text: (result?.text || lines.join('\n')), feature: 'DOCUMENT_TEXT_DETECTION' };
+          c.cleaned = result;
+          queueCache.byRow.set(r, c);
+          _markWarmed(r, true);
+          _trimWarmToLimit();
+          persistWarmCache();
+          resolve();
+        })
+        .withFailureHandler(() => resolve())
+        .analyzeScan({ lines: lines, forceEngine: '' });
+    }
+
+    // If we already have OCR text in cache, analyze directly
+    const cached = queueCache.byRow.get(r);
+    if (cached && cached.ocr && cached.ocr.text) {
+      return analyzeAndStore(cached.ocr.text.split(/\r?\n/), cached.labelUrl);
+    }
+
+    // Otherwise, ensure we know label URL / pkg URLs, then OCR, then analyze
+    const onBasic = (rec) => {
+      const c = queueCache.byRow.get(r) || { row:r };
+      if (rec) {
+        c.labelUrl    = rec.labelUrl || c.labelUrl || '';
+        c.packageUrls = Array.isArray(rec.packageUrls) ? rec.packageUrls : (c.packageUrls || []);
+      }
+      queueCache.byRow.set(r, c);
+
+      // If OCR JSON already present, try to use it
+      if (rec && rec.ocrJson) {
+        try {
+          const parsed = JSON.parse(String(rec.ocrJson)||'{}');
+          if (parsed?.ocr?.text) {
+            c.ocr = { text: parsed.ocr.text, feature: 'DOCUMENT_TEXT_DETECTION' };
+            queueCache.byRow.set(r, c);
+            return analyzeAndStore(parsed.ocr.text.split(/\r?\n/), c.labelUrl);
+          }
+        } catch(_) {}
+      }
+      if (!c.labelUrl) return resolve();
+
+      google.script.run
+        .withSuccessHandler((o) => {
+          const lines = Array.isArray(o?.lines) ? o.lines : [];
+          const text  = o?.text || lines.join('\n') || '';
+          const cc    = queueCache.byRow.get(r) || { row:r };
+          if (text) cc.ocr = { text, feature: 'DOCUMENT_TEXT_DETECTION' };
+          queueCache.byRow.set(r, cc);
+
+          // Persist OCR JSON server-side (best-effort)
+          try {
+            google.script.run.withFailureHandler(function(){}).cacheOcrJson(r, { ocr: { text } }, { mode: MODE });
+          } catch(_){}
+
+          analyzeAndStore(lines, cc.labelUrl);
+        })
+        .withFailureHandler(() => resolve())
+        .ocrFromLabelUrl(c.labelUrl);
+    };
+
+    if (cached && cached.labelUrl) onBasic(); else {
+      google.script.run
+        .withSuccessHandler((rec) => onBasic(rec))
+        .withFailureHandler(() => resolve())
+        .getCapturedRow(r, { mode: MODE });
+    }
+  });
+}
+/*function hydrateFromCacheIfPossible(row){
+  const r = Number(row||0);
+  if (!r) return false;
+  const cached = queueCache.byRow.get(r);
+  if (!cached || !cached.cleanedFields) return false;
+
+  // Fill the form from cached cleaned fields
+  fillCleanedIntoUi(cached.cleanedFields);
+
+  // If OCR text was cached, keep raw pane in sync (no server roundtrip)
+  if (cached.ocr && cached.ocr.text) {
+    lastOcrLines = String(cached.ocr.text).split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+    renderSheet(lastOcrLines, rawTableBody);
+    lastScannedKey = currentLabelKey();
+  }
+
+  setStatus('Ready (from cache)');   // no spinner
+  lastAnalyzeResult = lastAnalyzeResult || {};
+  updateActionButtons();
+  return true;
+} */
+// Use prefetched cleaned result (if present) and skip analyze()
+function hydrateFromCacheIfPossible(row){
+  row = Number(row||0);
+  if (!row || !queueCache || !(queueCache.byRow instanceof Map)) return false;
+  const c = queueCache.byRow.get(row);
+  if (!c || !c.cleaned) return false;
+
+  try {
+    lastAnalyzeResult = c.cleaned;         // keep last result consistent for save/dup logic
+    applyAnalyzeResult(c.cleaned);         // populate fields immediately
+    setStatus('Analyzed (prefetched).');   // no spinner
+    lastScannedKey = currentLabelKey();    // so Save/Scan buttons behave
+    updateActionButtons();
+    return true;
+  } catch(_) {
+    return false;
+  }
+}
+// === Cleaned-data helpers ===
+/*function extractCleanedFromAnalyze(result){
+  if (!result || typeof result !== 'object') return {};
+  return {
+    tracking:        result.tracking || '',
+    ref:             result.caricomRef || result.ref || '',
+    shipperName:     result.shipperName || '',
+    shipperAddress:  result.shipperAddress || '',
+    shipperPhone:    result.shipperPhone || '',
+    consignee:       result.bestConsignee || result.consignee || '',
+    consigneePhone:  result.consigneePhone || '',
+    email:           result.email || '',
+    phone1:          result.phone1 || '',
+    weight:          result.weight || '',
+    len:             result.lengthIn || '',
+    wid:             result.widthIn  || '',
+    hgt:             result.heightIn || '',
+    date:            result.date || '',
+    labelType:       (result.carrierGuess || '').toString().replace(/_/g,' ').toUpperCase() || '',
+    forwarder:       result.forwarder || '',
+    pkg:             result.pkg || '',
+    additional:      result.additional || ''
+  };
+}*/
+function fillCleanedIntoUi(f){
+  if (!f) return;
+  cd_tracking.value       = f.tracking || '';
+  cd_ref.value            = f.ref || '';
+  cd_shipperName.value    = f.shipperName || '';
+  cd_shipperAddress.value = f.shipperAddress || '';
+  cd_shipperPhone.value   = f.shipperPhone || '';
+  cd_consignee.value      = f.consignee || '';
+  cd_consigneePhone.value = f.consigneePhone || '';
+  cd_email.value          = f.email || '';
+  cd_phone1.value         = f.phone1 || '';
+  cd_weight.value         = f.weight || cd_weight.value;
+  cd_len.value            = f.len || '';
+  cd_wid.value            = f.wid || '';
+  cd_hgt.value            = f.hgt || '';
+  cd_date.value           = f.date || '';
+  if (f.labelType) { cd_labelType.value = f.labelType; lastAutoLabelType = f.labelType; }
+  if (cd_forwarder) cd_forwarder.value = f.forwarder || cd_forwarder.value || '';
+  if (!cd_pkg.value && f.pkg) cd_pkg.value = f.pkg;
+  if (!cd_additional.value && f.additional) cd_additional.value = f.additional;
+}
+function setCleanedFieldsOnCache(row, cleaned){
+  const r = Number(row || 0);
+  if (!r) return;
+  const c = queueCache.byRow.get(r) || { row:r };
+  c.cleaned = cleaned || {};
+  queueCache.byRow.set(r, c);
+  _markWarmed(r, !!cleaned);
+  _trimWarmToLimit();
+  persistWarmCache();
+}
+function markRowUnlockedInCache(row){
+  row = Number(row||0); if(!row) return;
+  const c = queueCache.byRow.get(row);
+  if (!c) return;
+  c.lockedBy = ''; 
+  c.lockedUntil = '';
+  // ensure it remains listed
+  if (!queueCache.list.some(x => Number(x.row) === row)) queueCache.list.unshift(c);
+  setQueueCache(queueCache.list); // rebuilds byRow + persists
+  renderQueueFromCache();
+}
+/* =========================================================
+  14) Review modal + Lightbox
+   ========================================================= */
+function openReview(opts){
+  dbg('openReview', opts);
+  reviewModal.classList.add('show');
+  reviewModal.setAttribute('aria-hidden','false');
+  fetchQueueAndCache(opts);
+}
+function closeReview(){
+  reviewModal.classList.remove('show');
+  reviewModal.setAttribute('aria-hidden','true');
+}
+reviewModal.addEventListener('click', e => { if(e.target===reviewModal) closeReview(); });
+btnCloseReview.addEventListener('click', closeReview);
+
+function openImgModal(row,url){
+  lightboxRow=Number(row||0);
+  if(imgFull) imgFull.src=url||'';
+  if(imgOpenNew) imgOpenNew.href=url||'';
+  imgModal.classList.add('show'); imgModal.setAttribute('aria-hidden','false');
+}
+function closeImg(){
+  imgModal.classList.remove('show'); imgModal.setAttribute('aria-hidden','true');
+  if(imgFull) imgFull.src=''; lightboxRow=0;
+}
+imgModal.addEventListener('click', e => { if(e.target===imgModal) closeImg(); });
+imgClose.addEventListener('click', closeImg);
+
+/* =========================================================
+  15) Carrier change (user-forced) + analyze re-run
+   ========================================================= */
+function onCarrierChange(){
+  carrierPick.dataset.userForced = '1';
+  const forced = (carrierPick.value || 'AUTO').trim();
+  if (forced !== 'AUTO') {
+    const autoType = forced.toUpperCase();
+    if (!cd_labelType.value || cd_labelType.value === lastAutoLabelType) {
+      cd_labelType.value = autoType;
+      lastAutoLabelType = autoType;
+    }
+  }
+
+  // 🛡️ Skip analyze if current row is already warmed with cleaned fields
+  if (editingRow > 0) {
+    const cached = queueCache.byRow.get(editingRow);
+    if (cached && cached.cleaned) {
+      updateActionButtons();
+      return;
+    }
+  }
+
+  if (lastOcrLines.length) analyze(lastOcrLines);
+}
+(function bindCarrierChangeOnce(){ if (carrierPick && !carrierPick._bound){ carrierPick.addEventListener('change', onCarrierChange); carrierPick._bound = true; } })();
+
+/* =========================================================
+  16) Queue actions (delete / zoom / load), fetch/claim row
+   ========================================================= */
+btnShowReview.addEventListener('click', function(){
+  openReview({ force: true });
+});
+queueGrid.addEventListener('click', function(e){
+  var del = e.target.closest('button[data-delete]');
+  if (del){
+    var row = Number(del.getAttribute('data-delete')||0);
+    if (!row) return;
+    if (!confirm('Delete this captured scan?')) return;
+    google.script.run
+      .withSuccessHandler(function(res){
+        if (!res || !res.ok){ alert((res && res.message) || 'Delete failed'); return; }
+        removeFromQueueCache(row);
+      })
+      .withFailureHandler(function(err){ alert((err&&err.message)||err); })
+      .deleteCapturedRow(row, { mode: MODE });
+    return;
+  }
+  var img=e.target.closest('img[data-zoom]');
+  if(img){
+    var row=img.getAttribute('data-zoom'); var url=img.getAttribute('src')||'';
+    if(url) openImgModal(row,url);
+    return;
+  }
+  var btn=e.target.closest('button[data-load]');
+  if(btn){
+    var rowNum=Number(btn.getAttribute('data-load')||0); if(!rowNum) return;
+    closeReview();
+    loadCapturedIntoEditor(rowNum);
+  }
+});
+imgLoad.addEventListener('click', function(){
+  var row=lightboxRow; if(!row) return;
+  closeImg(); closeReview();
+  loadCapturedIntoEditor(row);
+});
+function loadCapturedIntoEditor(row){
+  row = Number(row||0);
+  if (!row) return;
+
+  closeImg(); closeReview();
+  showBusy(true,'Loading…');
+  google.script.run
+  .withSuccessHandler(function(claim){
+    if (!claim || !claim.ok) {
+      const msg =
+        claim?.code === 'LOCKED' ? `Already being reviewed by ${claim.by || 'someone'}.` :
+        claim?.code === 'TAKEN'  ? 'This row has already been finalized or deleted. Please refresh.' :
+        `Unable to claim this row.${claim?.code ? ' ('+claim.code+')' : ''}${claim?.message ? ' — ' + claim.message : ''}`;
+      alert(msg);
+      console.log('Opening Review Queue for MODE:', MODE, 'USE_TYPE:', USE_TYPE);
+      openReview({ force: true });
+      return;
+    }
+    try {
+    const warmed = !!(queueCache.byRow.get(row)?.cleaned);
+    if (warmed) showBusy(false);
+  } catch(_) {}
+    startReviewHeartbeat();
+    const cached = queueCache.byRow.get(row);
+function finishWithLines(lines, labelUrl, packageUrls, notes, timestamp){
+  // 0) Basic state + mark we came from the queue
+  showBusy(false);
+  document.body.dataset.fromQueue = '1';
+  updateQueueUi();
+  cameFromQueue = true;
+
+  editingRow     = row;                   // row is from the outer scope
+  loadedLabelUrl = labelUrl || '';
+  dataUrl        = '';
+
+  // Normalize OCR state first so buttons/guards behave
+  lastOcrLines   = Array.isArray(lines) ? lines : [];
+  lastScannedKey = currentLabelKey();
+  renderSheet(lastOcrLines, rawTableBody);
+
+  // Prepare package thumbnails (don’t touch DOM yet)
+  existingPkgUrls = Array.isArray(packageUrls) ? packageUrls.filter(Boolean) : [];
+
+  // 1) Try instant hydrate from warm cache. If it works: NO analyze, NO spinner.
+  if (hydrateFromCacheIfPossible(editingRow)) {
+    // Show editor
+    setVisible(editRow, true);
+    cleanedCard.style.display = '';
+    rawCard.style.display     = '';
+    setVisible(btnScan, true);
+    setVisible(pkgCard, true);
+    syncRawToggleLabel();
+    updateActionButtons();
+    setStatus('Ready (cached).');
+
+    // Paint the label image after fields are already visible (only "slow" part)
+    if (loadedLabelUrl) {
+      preview.src = loadedLabelUrl;
+      preview.style.display = 'block';
+      setVisible(photoCard, true);
+    } else {
+      preview.removeAttribute('src');
+      preview.style.display = 'none';
+      setVisible(photoCard, true);
+    }
+
+    // Render existing package images
+    if (pkgExisting) {
+      pkgExisting.innerHTML = existingPkgUrls.map(u => (
+        `<div class="thumb">
+           <img src="${escapeHtml(u)}" alt="existing pkg">
+           <a class="btn btnSmall alt" style="position:absolute;left:4px;bottom:4px" href="${escapeHtml(u)}" target="_blank" rel="noopener">Open</a>
+         </div>`
+      )).join('');
+    }
+
+    updateLabelChooseText();
+    return; // <-- key: skip analyze()
+  }
+
+  // 2) Cold path (not warmed): clear UI, then analyze once.
+  clearCleanedFields();
+
+  // Show editor shell immediately
+  setVisible(editRow, true);
+  cleanedCard.style.display = '';
+  rawCard.style.display     = '';
+  setVisible(btnScan, true);
+  setVisible(pkgCard, true);
+  syncRawToggleLabel();
+
+  // Paint image in parallel — this is the only "slow" bit
+  if (loadedLabelUrl) {
+    preview.src = loadedLabelUrl;
+    preview.style.display = 'block';
+    setVisible(photoCard, true);
+  } else {
+    preview.removeAttribute('src');
+    preview.style.display = 'none';
+    setVisible(photoCard, true);
+  }
+
+  // Render existing package images
+  if (pkgExisting) {
+    pkgExisting.innerHTML = existingPkgUrls.map(u => (
+      `<div class="thumb">
+         <img src="${escapeHtml(u)}" alt="existing pkg">
+         <a class="btn btnSmall alt" style="position:absolute;left:4px;bottom:4px" href="${escapeHtml(u)}" target="_blank" rel="noopener">Open</a>
+       </div>`
+    )).join('');
+  }
+
+  updateLabelChooseText();
+  updateActionButtons();
+
+  // Analyze only when not warmed
+  setStatus('Analyzing…');
+  analyze(lastOcrLines);
+}
+
+    if (cached) {
+      const labelUrl  = cached.labelUrl || '';
+      const pkgUrls   = Array.isArray(cached.packageUrls) ? cached.packageUrls : [];
+      const notes     = cached.notes || '';
+      const timestamp = cached.timestamp || '';
+
+      if (cached.ocr && cached.ocr.text) {
+        const lines = String(cached.ocr.text).split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+        return finishWithLines(lines, labelUrl, pkgUrls, notes, timestamp);
+      }
+      if (cached.ocrJson) {
+        try {
+          const parsed = JSON.parse(String(cached.ocrJson) || '{}');
+          if (parsed && parsed.ocr && parsed.ocr.text) {
+            cached.ocr = parsed.ocr;
+            queueCache.byRow.set(row, cached);
+            const lines = String(parsed.ocr.text).split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+            return finishWithLines(lines, labelUrl, pkgUrls, notes, timestamp);
+          }
+        } catch(_) {}
+      }
+
+      google.script.run
+        .withSuccessHandler(function(rec){
+          if (!rec || rec.ok === false) { showBusy(false); alert(rec && rec.message ? rec.message : 'Unable to load this row.'); return; }
+          cached.packageUrls = Array.isArray(rec.packageUrls) ? rec.packageUrls : [];
+          queueCache.byRow.set(row, cached);
+          google.script.run
+            .withSuccessHandler(function(o){
+              const lines = Array.isArray(o.lines) ? o.lines : [];
+              cached.ocr = { text: (o.text || lines.join('\n')), feature: 'DOCUMENT_TEXT_DETECTION' };
+              queueCache.byRow.set(row, cached);
+              finishWithLines(lines, rec.labelUrl, rec.packageUrls, rec.notes, rec.timestamp);
+            })
+            .withFailureHandler(function(err){ showBusy(false); alert((err&&err.message)||err); })
+            .ocrFromLabelUrl(cached.labelUrl);
+        })
+        .withFailureHandler(function(err){ showBusy(false); alert((err&&err.message)||err); })
+        .getCapturedRow(row, { mode: MODE });
+
+    } else {
+      google.script.run
+        .withSuccessHandler(function(rec){
+          if (!rec || rec.ok === false) { showBusy(false); alert(rec && rec.message ? rec.message : 'Unable to load this row.'); return; }
+          queueCache.byRow.set(row, { row, labelUrl: rec.labelUrl||'', notes: rec.notes||'', timestamp: rec.timestamp||'', packageUrls: rec.packageUrls||[] });
+          google.script.run
+            .withSuccessHandler(function(o){
+              const lines = Array.isArray(o.lines) ? o.lines : [];
+              const c = queueCache.byRow.get(row);
+              if (c) c.ocr = { text: (o.text || lines.join('\n')), feature: 'DOCUMENT_TEXT_DETECTION' };
+              finishWithLines(lines, rec.labelUrl, rec.packageUrls, rec.notes, rec.timestamp);
+            })
+            .withFailureHandler(function(err){ showBusy(false); alert((err&&err.message)||err); })
+            .ocrFromLabelUrl(rec.labelUrl);
+        })
+        .withFailureHandler(function(err){ showBusy(false); alert((err&&err.message)||err); })
+        .getCapturedRow(row, { mode: MODE });
+    }
+  })
+  .withFailureHandler(function(err){
+    showBusy(false); alert((err&&err.message)||err);
+  })
+    .claimCapturedRow(row, reviewerId, reviewerAlias, { mode: MODE });
+}
+
+/* =========================================================
+  17) Raw selection (copy/paste helpers)
+   ========================================================= */
+rawTableBody.addEventListener('click', function(e){
+  var tr=e.target.closest('tr[data-idx]'); if(!tr) return;
+  var idx=Number(tr.getAttribute('data-idx')); var text=(tr.querySelector('td:nth-child(2)')||{}).textContent; text=(text||'').trim();
+  if(!text) return;
+  rawScratch={text:text,idx:idx}; updateSelectedRow(rawTableBody);
+  if(trkPasteWrap.style.display!=='none') scratchHint.textContent=ellipsize(rawScratch.text,56);
+  refreshPasteHelpers(); showToast('Copied');
+  if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(text).catch(function(){}); }
+});
+
+/* =========================================================
+  18) Scan / OCR
+   ========================================================= */
+btnScan.addEventListener('click', function(){
+  if(isBusy) return;
+  if(!dataUrl && !loadedLabelUrl){ alert('Please choose a label photo.'); return; }
+  isBusy=true; btnScan.setAttribute('aria-busy','true'); showBusy(true,'Scanning…'); setStatus('Scanning…');
+
+  function done(){ isBusy=false; btnScan.removeAttribute('aria-busy'); showBusy(false); }
+  function onFail(err){ done(); alert((err&&err.message)||err); setStatus('Scan failed.'); }
+
+  if(dataUrl){
+    google.script.run
+      .withSuccessHandler(function(res){ 
+        done(); 
+        lastOcrLines=Array.isArray(res.lines)?res.lines:[]; 
+        renderSheet(lastOcrLines, rawTableBody);
+        analyze(lastOcrLines);
+        lastScannedKey = currentLabelKey();
+        updateActionButtons();
+         })
+      .withFailureHandler(onFail)
+      .ocrLabel({ dataUrl: dataUrl });
+  } else if (editingRow>0) {
+    google.script.run
+      .withSuccessHandler(function(res){ 
+        done(); 
+        var lines=Array.isArray(res.lines)?res.lines:[]; 
+        lastOcrLines=lines; 
+        renderSheet(lines, rawTableBody); 
+        applyAnalyzeResult(res); 
+        setStatus('Analyzed.');
+        lastScannedKey = currentLabelKey();
+        updateActionButtons(); 
+      })
+      .withFailureHandler(onFail)
+      .analyzeCapturedRow(editingRow, { mode: MODE });
+  } else {
+    google.script.run
+      .withSuccessHandler(function(res){ 
+        done(); 
+        lastOcrLines=Array.isArray(res.lines)?res.lines:[]; 
+        renderSheet(lastOcrLines, rawTableBody); 
+        analyze(lastOcrLines);
+        lastScannedKey = currentLabelKey();
+        updateActionButtons();
+      })
+      .withFailureHandler(onFail)
+      .ocrFromLabelUrl(loadedLabelUrl);
+  }
+});
+
+/* =========================================================
+  19) Save / finalize
+   ========================================================= */
+function collectPayload(){
+  const allPkg = pkgDataUrls.slice(0,5); // only newly added data URLs
+  return {
+    // basics
+    carrier: carrierPick.value === 'AUTO' ? (lastCarrierGuess || 'Unknown') : carrierPick.value,
+    tracking: (cd_tracking.value||'').trim(),
+    ref: (cd_ref.value||'').trim(),
+
+    // consignee/customer
+    consignee: (cd_consignee.value||'').trim(),
+    consigneePhone: (cd_consigneePhone.value||'').trim(),
+    forwarder: (cd_forwarder.value||'').trim(),
+    customerEmail: (cd_email.value||'').trim(),
+    customerPhone1: (cd_phone1.value||'').trim(),
+
+    // shipper
+    shipperName: (cd_shipperName.value||'').trim(),
+    shipperPhone: (cd_shipperPhone.value||'').trim(),
+    shipperAddress: (cd_shipperAddress.value||'').trim(),
+
+    // package facts
+    weight: (cd_weight.value||'').trim(),
+    lengthIn: (cd_len.value||'').trim(),
+    widthIn:  (cd_wid.value||'').trim(),
+    heightIn: (cd_hgt.value||'').trim(),
+    date: normalizeDateInputToYMD(cd_date.value) || (cd_date.value||'').trim(),
+    dateRaw: (cd_date.value||'').trim(), // (optional) backward-compat for your server
+    parcelCount: (cd_pkg.value||'').trim(),
+
+    // ✅ Prefer URLs; keep dataUrl only for new capture fallback
+    labelUrl: loadedLabelUrl || '',
+    labelDataUrl: dataUrl || '',
+
+    // ✅ All package photos (URLs where available; data: for newly added)
+    packageDataArr: pkgDataUrls.slice(0,5),
+
+    labelType: (cd_labelType.value||'').trim().toUpperCase(),
+    additionalInfo: (cd_additional.value||'').trim(),
+
+    // overwrite / metadata
+    overwriteRow: editingRow || 0,
+    rawLines: lastOcrLines.slice(0),
+    algSnapshot: lastAnalyzeResult || null
+  };
+}
+function buildNotifySnapshot() {
+  return {
+    // core
+    tracking: (cd_tracking.value||'').trim(),
+    carrier:  (carrierPick.value==='AUTO' ? (lastCarrierGuess||'') : carrierPick.value),
+    labelType:   (cd_labelType.value||'').trim(),
+    date:        normalizeDateInputToYMD(cd_date.value) || (cd_date.value||'').trim(),
+
+    // consignee / customer
+    customer: (cd_consignee.value||'').trim(),
+    consignee: (cd_consignee.value||'').trim(),             // alias
+    consigneePhone: (cd_consigneePhone.value||'').trim(),
+    email: (cd_email.value||'').trim(),
+    customerEmail: (cd_email.value||'').trim(),              // alias
+    phone: (cd_phone1.value||'').trim() || (cd_consigneePhone.value||'').trim(),
+    customerPhone1: (cd_phone1.value||'').trim(),            // alias
+    forwarder: (cd_forwarder && cd_forwarder.value || '').trim(),
+
+    // shipper
+    shipperName: (cd_shipperName.value||'').trim(),
+    shipperPhone: (cd_shipperPhone.value||'').trim(),
+    shipperAddress: (cd_shipperAddress.value||'').trim(),
+
+    // package facts
+    ref: (cd_ref.value||'').trim(),
+    parcelCount: (cd_pkg.value||'').trim(),
+    weight: (cd_weight.value||'').trim(),
+    lengthIn: (cd_len.value||'').trim(),
+    widthIn:  (cd_wid.value||'').trim(),
+    heightIn: (cd_hgt.value||'').trim(),
+    additionalInfo: (cd_additional.value||'').trim(),
+
+    // images (filled in after save)
+    labelUrl: (loadedLabelUrl || ''),
+    pkgUrls: [],
+
+    // convenience for older code
+    publicImageUrl: (loadedLabelUrl || '')
+  };
+}
+function doSave(){
+  var payload = collectPayload();
+  var ref = (payload.ref||'').trim();
+  var trk = (payload.tracking||'').trim();
+
+  function handleDupAndProceed(dup){
+  if (dup && dup.found && (!editingRow || editingRow !== dup.row)) {
+    const msg =
+      'A record already exists by ' + dup.by + ' at row ' + dup.row + '.\n\n' +
+      'Overwrite that existing record and remove this captured duplicate from the queue?';
+    if (!confirm(msg)) { setStatus('Canceled.'); return; }
+    payload.overwriteRow = dup.row;           // keep overwriting the old one
+    finalizeSave(0, payload);                 // and then auto-remove the captured row (see patch above)
+  } else {
+    finalizeSave(editingRow, payload);
+  }
+}
+
+  // If we already checked duplicates for this ref/trk during analyze, reuse it.
+    // If we already checked duplicates for this ref/trk during analyze, reuse it.
+  if (_dupMatchesCache(ref, trk)) {
+    handleDupAndProceed(lastDupResult);
+    return;
+  }
+
+  // Prefer local duplicate index; only RPC if snapshot unknown
+  const d = localDuplicateCheck(ref, trk);
+  if (d) {
+    lastDupResult = { ref, trk, found: !!d.found, row: d.row, by: d.by, checkedAt: Date.now() };
+    handleDupAndProceed(lastDupResult);
+    return;
+  }
+
+  // Fallback: one RPC
+  showBusy(true,'Checking duplicates…'); setSaveDisabled(true);
+  google.script.run
+    .withSuccessHandler(function(dup){
+      showBusy(false); setSaveDisabled(false);
+      lastDupResult = {
+        ref, trk,
+        found: !!(dup && dup.found),
+        row: dup && dup.row,
+        by: dup && dup.by,
+        checkedAt: Date.now()
+      };
+      handleDupAndProceed(lastDupResult);
+    })
+    .withFailureHandler(function(err){
+      showBusy(false); setSaveDisabled(false);
+      alert((err&&err.message)||err);
+    })
+    .checkDuplicate(ref, trk, { mode: MODE });
+}
+
+function finalizeSave(row, payload){
+  showBusy(true,'Saving…'); setSaveDisabled(true);
+
+  const fromQueue = !!document.body.dataset.fromQueue;
+  const originalEditingRow = editingRow;                  // ← snapshot the CAPTURED row
+  const overwriteTarget = Number(payload && payload.overwriteRow) || 0;
+
+  function done(){ showBusy(false); setSaveDisabled(false); }
+  function onFail(err){ done(); alert((err && err.message) || err); }
+  function onSuccess(res, wasOverwrite){
+    done();
+    if (!res || !res.ok){ alert((res && res.message) || 'Save failed.'); return; }
+    // 🔒 Assert final state
+    if (!res || !res.ok) {
+      alert('Warning: server did not report FINALIZED (got: ' + (res.status || 'none') + ').');
+    }
+    // Build notify snapshot (fill with server URLs for label/pkg)
+
+    var snap = buildNotifySnapshot();
+    snap.labelUrl = res.labelUrl || snap.labelUrl || '';
+    snap.pkgUrls  = Array.isArray(res.pkgUrls) ? res.pkgUrls.filter(Boolean) : (snap.pkgUrls || []);
+
+    // Non-blocking: save customer/forwarder to DB in UPPERCASE
+    try {
+      google.script.run.upsertCustomerUppercase({
+        name: (cd_consignee.value||'').trim().toUpperCase(),
+        forwarder: (cd_forwarder.value||'').trim().toUpperCase(),
+        email: (cd_email.value||'').trim(),
+        phone: (cd_phone1.value||'').trim() || (cd_consigneePhone.value||'').trim()
+      });
+    } catch(_) {}
+
+    const editedRow      = originalEditingRow;                       // the CAPTURED row you opened
+    const wroteRow       = Number(res && res.row || 0);              // row that now holds the finalized data
+    const overwroteRow   = overwriteTarget;                          // row you intended to overwrite (0 if none)
+    const finalizedInPlace = (editedRow > 0) && (overwroteRow === editedRow);
+
+    // Only remove a separate staging row if we overwrote a *different* row.
+    // If we finalized the captured row in place (common case), DO NOT delete it.
+    if (fromQueue && editedRow > 0) {
+    if (overwroteRow > 0 && overwroteRow !== editedRow) {
+      try {
+        google.script.run
+          .withSuccessHandler(() => { removeFromQueueCache(editedRow); })
+          .withFailureHandler(() => {})
+          .deleteCapturedRow(editedRow, { mode: MODE }); // delete the *staging* captured row only
+      } catch(_) {}
+    } else {
+      // finalized in place — it's FINALIZED now, no deletion
+      removeFromQueueCache(editedRow);
+   }
+  }
+    releaseReviewLockIfAny();
+    closeImg();
+    schedulePrefetch();
+    // keep the warm pool topped up by one
+    try { topUpPrefetch(1); } catch(_) {}
+    showToast(wasOverwrite ? 'Finalized ✅' : 'Saved ✅', 1400);
+    // Refresh the hot snapshot so dup-index and queue stay fresh
+    try { fetchSnapshot(true).then(()=>{ renderQueueFromCache(); }); } catch(_) {}
+
+    // Reset UI right after save (modal will still show; we use lastNotifySnapshot)
+    resetScanUiForNewPhoto({ preserveQueueFlag: true });
+    setStatus('Saved. You can notify the customer.');
+    refreshLabelTypesPreserveSelection();
+
+    // Open modal only if at least one channel is valid; otherwise return to queue now
+    const emailOk = hasValidEmail(snap.email);
+    const phoneOk = hasValidPhone(snap.phone);
+    if (emailOk || phoneOk) {
+      openNotifyModal(snap);
+    } else if (AUTO_RETURN_AFTER_NOTIFY) {
+      autoReturnToQueue();
+    }
+  }
+  const mustUseSaveScan = !!(payload && Number(payload.overwriteRow) > 0);
+
+  if (!mustUseSaveScan && row && row > 0){
+    google.script.run
+      .withSuccessHandler(res => onSuccess(res, true))
+      .withFailureHandler(onFail)
+      .finalizeCapturedRow(row, payload, { mode: MODE });
+  } else {
+    google.script.run
+      .withSuccessHandler(res => onSuccess(res, !!payload.overwriteRow))
+      .withFailureHandler(onFail)
+      .saveScan(payload, { mode: MODE });
+  }
+}
+// Wrap once after your resetScanUiForNewPhoto definition
+(function(){
+  const _orig = window.resetScanUiForNewPhoto;
+  window.resetScanUiForNewPhoto = function(arg){
+    if (typeof arg === 'boolean') arg = { preserveQueueFlag: !!arg };
+    return _orig(arg || {});
+  };
+})();
+function onSaveClick(){
+  if (isBusy) return;
+  if (isReviewLike() && editingRow === 0) {
+    showToast('Open a captured row from Review Queue first', 1600);
+    return;
+  }
+  if (!pkgDataUrls.length && editingRow===0){
+    showToast('Please add at least one package photo',1600);
+    setTimeout(function(){ if(filePkg) filePkg.click(); }, 350);
+    return;
+  }
+  doSave();
+}
+btnSaveTop.addEventListener('click', onSaveClick);
+btnSaveBottom.addEventListener('click', onSaveClick);
+btnSave.addEventListener('click', onSaveClick);
+
+/* =========================================================
+  20) Analyze + Apply (OCR -> fields)
+   ========================================================= */
+function analyze(lines){
+  showBusy(true,'Analyzing…');
+  var key = (carrierPick && carrierPick.value) || 'AUTO';
+  google.script.run
+    .withSuccessHandler(function(result){
+      showBusy(false);
+      lastAnalyzeResult = result;
+      applyAnalyzeResult(result);
+
+      var refForCheck = (cd_ref.value||'').trim();
+      var trkForCheck = (cd_tracking.value||'').trim();
+
+      // Prefer local duplicate index (no roundtrip)
+      const d = localDuplicateCheck(refForCheck, trkForCheck);
+      if (d) {
+        lastDupResult = { ref: refForCheck, trk: trkForCheck, found: !!d.found, row: d.row, by: d.by, checkedAt: Date.now() };
+        setStatus(d.found
+          ? ('Possible duplicate by '+d.by+' (row '+d.row+'). You can overwrite on save.')
+          : 'Analyzed.'
+        );
+      } else {
+        // Fallback only if snapshot unavailable (null)
+        google.script.run
+          .withSuccessHandler(function(d2){
+            lastDupResult = {
+              ref: refForCheck,
+              trk: trkForCheck,
+              found: !!(d2 && d2.found),
+              row: d2 && d2.row,
+              by: d2 && d2.by,
+              checkedAt: Date.now()
+            };
+            setStatus(d2 && d2.found
+              ? ('Possible duplicate by '+d2.by+' (row '+d2.row+'). You can overwrite on save.')
+              : 'Analyzed.'
+            );
+          })
+          .withFailureHandler(function(){ setStatus('Analyzed.'); })
+          .checkDuplicate(refForCheck, trkForCheck, { mode: MODE });
+      }
+    })
+    .withFailureHandler(function(err){
+      showBusy(false);
+      alert((err && err.message) || err);
+      setStatus('Analyze failed.');
+    })
+    .analyzeScan({ lines: lines, forceEngine: key==='AUTO' ? '' : key });
+}
+function applyAnalyzeResult(result){
+  function toKey(g){
+    var u = String(g || '').toUpperCase();
+    if (u.includes('GOFO'))                    return 'GOFO';
+    if (u.includes('LASERSHIP') || u.startsWith('1LS')) return 'LASERSHIP';
+    if (u.includes('WALMART') && u.includes('DELIVERY')) return 'WALMART_DELIVERY';
+    if (u.includes('WALMART'))                 return 'WALMART_HOME';
+    if (u.includes('AMAZON'))                  return 'AMAZON';
+    if (u.includes('UPS'))                     return 'UPS';
+    if (u.includes('FEDEX'))                   return 'FEDEX';
+    if (u.includes('USPS'))                    return 'USPS';
+    if (u.includes('SPEEDX'))                  return 'SPEEDX';
+    if (u.includes('UNIUNI'))                  return 'UNIUNI';
+    if (u.includes('YANWEN'))                  return 'YANWEN';
+    if (u.includes('VEHO'))                    return 'VEHO';
+    return 'AUTO';
+  }
+  var guessKey = toKey(result.carrierGuess) || 'AUTO';
+  if (carrierPick && (carrierPick.value === 'AUTO' || !carrierPick.dataset.userForced)) carrierPick.value = guessKey;
+  lastCarrierGuess = result.carrierGuess || lastCarrierGuess || '';
+
+  var autoType = String(result.carrierGuess || '').trim().toUpperCase();
+  if (autoType && (!cd_labelType.value || cd_labelType.value === lastAutoLabelType)) {
+    cd_labelType.value = autoType; lastAutoLabelType = autoType;
+  }
+  if (!cd_labelType.value) {
+    const guess = String(result && result.carrierGuess || '').replace(/_/g, ' ').toUpperCase();
+    if (guess) cd_labelType.value = guess;
+  }
+
+  cd_tracking.value = result.tracking || '';
+
+  var cands = Array.isArray(result.trackingCandidates) ? result.trackingCandidates : [];
+  if (cands.length){
+    trkPickWrap.style.display = 'block';
+    trkPick.innerHTML = cands.map(n => `<option value="${escapeHtml(String(n))}">${escapeHtml(String(n))}</option>`).join('');
+    trkPick.onchange = function(){ cd_tracking.value = (trkPick.value || '').replace(/\s+/g, ''); };
+  } else {
+    trkPickWrap.style.display = 'none'; trkPick.innerHTML = '';
+  }
+
+  (function(){
+    const headerOnlyRx = /^\s*(?:S|5)?HIP\s*(?:T|7|1O|10)\s*:?\s*$/i;
+    let prefill = String(result.bestConsignee || '').trim();
+    const src  = Array.isArray(result.nameSuggestions) ? result.nameSuggestions : [];
+    const opts = [];
+    for (let s of src) {
+      s = String(s || '').trim();
+      if (!s) continue;
+      if (headerOnlyRx.test(s)) continue;
+      s = s.replace(/^\s*(?:S|5)?HIP\s*(?:T|7|1O|10)\s*:\s*/i, '').trim();
+      if (s && !opts.includes(s)) opts.push(s);
+    }
+    if (!prefill && opts.length) prefill = opts[0];
+    if (opts.length){
+      namePickWrap.style.display = 'block';
+      namePick.innerHTML = opts.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+      namePick.selectedIndex = Math.max(0, opts.indexOf(prefill));
+      cd_consignee.value = namePick.value;
+      namePick.onchange = function(){ cd_consignee.value = namePick.value; populateCustomerByName(namePick.value); };
+      namePick.onclick  = function(){ cd_consignee.value = namePick.value; };
+    } else {
+      namePickWrap.style.display = 'none'; namePick.innerHTML = '';
+      if (prefill) { cd_consignee.value = prefill; populateCustomerByName(prefill); }
+    }
+  })();
+
+  cd_consigneePhone.value = result.consigneePhone || cd_consigneePhone.value;
+  cd_shipperName.value    = result.shipperName    || '';
+  cd_shipperAddress.value = result.shipperAddress || '';
+  cd_shipperPhone.value   = result.shipperPhone   || '';
+  cd_len.value            = result.lengthIn       || '';
+  cd_wid.value            = result.widthIn        || '';
+  cd_hgt.value            = result.heightIn       || '';
+  cd_weight.value         = result.weight         || cd_weight.value;
+
+var L = Array.isArray(result.cleanedLines) ? result.cleanedLines : [];
+  // Pick up REF from either result.ref (server mirror) OR result.caricomRef
+  if (!cd_ref.value && (result.ref || result.caricomRef)) {
+    cd_ref.value = String(result.ref || result.caricomRef).toUpperCase().trim();
+  }
+
+if (!cd_ref.value) {
+  const search = [];
+  if (Array.isArray(result.cleanedLines) && result.cleanedLines.length) search.push(...result.cleanedLines);
+  if (Array.isArray(lastOcrLines)      && lastOcrLines.length)         search.push(...lastOcrLines);
+  const refGuess = extractRefFromLines(search);
+  if (refGuess) cd_ref.value = refGuess;
+  // optional: console.log('Ref picked:', cd_ref.value || '(none)');
+}
+  if (!cd_pkg.value) {
+    var p = null; for (var r2=0; r2<L.length; r2++){ var s2 = String(L[r2]); if (/^\d+\s+OF\s+\d+$/i.test(s2)){ p = s2; break; } }
+    if (p) cd_pkg.value = String(p).toUpperCase();
+  }
+  if (!cd_date.value) {
+    var T = L.join(' ');
+    var m1 = T.match(/\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/);
+    var m2 = T.match(/\b\d{1,2}-(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\b/i);
+    cd_date.value = (m1 ? m1[0] : (m2 ? m2[0] : ''));
+  }
+
+  if (!cd_weight.value && Array.isArray(lastOcrLines)) {
+  var w = (function(lines){
+    for (var i=0;i<lines.length;i++){
+      var m = String(lines[i]).match(/(\d+(?:\.\d+)?)\s*(LB|LBS|KG|OZ)\b/i);
+      if (m) return (m[1] + ' ' + m[2].toUpperCase());
+    }
+    return '';
+  })(lastOcrLines);
+  if (w) cd_weight.value = w;
+}
+
+  if (cd_consignee.value) populateCustomerByName(cd_consignee.value);
+
+  setVisible(editRow, true);
+  editRow.classList.remove('dual'); editRow.classList.add('single'); btnToggleRaw.textContent = 'Show Raw';
+  syncRawToggleLabel();
+  refreshLabelTypesPreserveSelection();
+  updateActionButtons();
+}
+
+/* =========================================================
+  21) Paste helpers + Help button hooks
+   ========================================================= */
+cd_tracking.addEventListener('focus', function(){ if(rawScratch.text){ trkPasteWrap.style.display='flex'; scratchHint.textContent=ellipsize(rawScratch.text,56); } });
+cd_tracking.addEventListener('blur',  function(){ setTimeout(function(){ trkPasteWrap.style.display='none'; },200); });
+btnPasteRawTrk.addEventListener('click',    function(){ if(rawScratch.text) cd_tracking.value=rawScratch.text.replace(/\s+/g,''); });
+btnPasteParsedTrk.addEventListener('click', function(){ if(rawScratch.text) cd_tracking.value=extractTrackingFromText(rawScratch.text); });
+btnPasteRawNotes.addEventListener('click',  function(){ if(!rawScratch.text) return; cd_additional.value=(cd_additional.value?cd_additional.value+'\n':'')+rawScratch.text; });
+if (btnHelp)      btnHelp.addEventListener('click', showHelp);
+if (btnHelpHero)  btnHelpHero.addEventListener('click', showHelp);
+
+/* =========================================================
+  22) Tracking extraction
+   ========================================================= */
+// Robust REF extractor: handles CREF / CARICOM REF / REF / REF NO / REF#
+function extractRefFromLines(lines){
+  const A = (Array.isArray(lines) ? lines : [])
+    .map(s => String(s||'').trim())
+    .filter(Boolean);
+
+  // Look for explicit markers; take the next non "X OF Y" line
+  for (let i = 0; i < A.length; i++){
+    const s = A[i].toUpperCase();
+    if (/^(?:C\s*REF|CREF|C-REF|CARICOM\s*REF|REF(?:\s*(?:NO|#))?)$/.test(s)) {
+      for (let j = i + 1; j < A.length; j++){
+        const nxt = A[j].trim();
+        if (!nxt) continue;
+        if (/^\d+\s+OF\s+\d+$/i.test(nxt)) continue; // skip "1 OF 1"
+        return nxt.replace(/^[:#-]\s*/,'').toUpperCase();
+      }
+    }
+  }
+
+  // Fallback: obvious codes on their own line (LB### or DR####)
+  for (const s0 of A){
+    const s = s0.toUpperCase();
+    const m = s.match(/\b(LB\d{2,}|DR\d{3,})\b/);
+    if (m) return m[1];
+  }
+  return '';
+}
+function extractTrackingFromText(text){
+  var T=String(text||'').toUpperCase(); var compact=T.replace(/[\s-]/g,'');
+  var m=compact.match(/[I1]Z[0-9A-Z]{16,}/);
+  if(m){ var code=m[0].replace(/^IZ/,'1Z').slice(0,18); if(/^1Z[0-9A-Z]{16}$/.test(code)) return code; }
+  m=T.match(/\bTBA[0-9A-Z-]+\b/); if(m) return m[0].replace(/-/g,'').toUpperCase();
+  var hits=T.match(/\b\d{12,20}\b/g)||[]; var filt=[]; for(var i=0;i<hits.length;i++){ if(!/^(?:92|93|94|95)\d{20}$/.test(hits[i])) filt.push(hits[i]); }
+  var best=''; for(var j=0;j<filt.length;j++){ var h=filt[j]; if(h.length===20){best=h;break;} if(h.length===15&&best.length<15)best=h; if(h.length===12&&best.length<12)best=h; }
+  if(best) return best;
+  var stripped=T.replace(/TRACK(?:ING)?(?:\s*(?:ID|#|NO\.?))?\s*[:#-]?\s*/i,'').replace(/[^\w]/g,'');
+  if(/^1Z[0-9A-Z]{16}$/.test(stripped)) return stripped;
+  return compact;
+}
+
+/* =========================================================
+  23) Customer lookup (fills email/phone/forwarder)
+   ========================================================= */
+function populateCustomerByName(name){
+  var n = (name || '').trim();
+  if (!n) { resetMatchBadge(); clearContactsIfAuto(); return; }
+  showMatchPending();
+  google.script.run
+    .withSuccessHandler(function(info){
+      var matched = !!(info && info.found);
+      showMatchBadge(matched);
+      if (matched) {
+        setContacts(info.email, info.phone, true);
+        if (cd_forwarder && info.forwarder) { cd_forwarder.value = info.forwarder; updateActionButtons(); }
+      }
+      else {
+        clearContactsIfAuto();
+        updateActionButtons();
+      }
+    })
+    .fetchCustomerInfo(n);
+}
+namePick.addEventListener('change', function(){ cd_consignee.value=namePick.value; populateCustomerByName(namePick.value); });
+cd_consignee.addEventListener('change', function(){ populateCustomerByName(cd_consignee.value); });
+cd_consignee.addEventListener('blur',   function(){ populateCustomerByName(cd_consignee.value); });
+
+/* =========================================================
+  24) RAW toggle
+   ========================================================= */
+btnToggleRaw.addEventListener('click', function () {
+  rawCard.style.display = ''; cleanedCard.style.display = '';
+  var goingDual = !editRow.classList.contains('dual');
+  editRow.classList.toggle('dual', goingDual);
+  editRow.classList.toggle('single', !goingDual);
+  syncRawToggleLabel();
+});
+
+/* =========================================================
+  25) Image downscale
+   ========================================================= */
+function downscaleImage(file, maxDim, quality){
+  if(maxDim===void 0) maxDim=1600;
+  if(quality===void 0) quality=.85;
+  return new Promise(function(resolve,reject){
+    var r=new FileReader();
+    r.onload=function(){
+      var i=new Image();
+      i.onload=function(){
+        var w=i.naturalWidth, h=i.naturalHeight;
+        var s=(w>h?maxDim/w:maxDim/h);
+        var W=(w<=maxDim&&h<=maxDim)?w:Math.round(w*s);
+        var H=(w<=maxDim&&h<=maxDim)?h:Math.round(h*s);
+        var canvas=document.createElement('canvas'); canvas.width=W; canvas.height=H;
+        var ctx=canvas.getContext('2d',{alpha:false}); ctx.drawImage(i,0,0,W,H);
+        try{ resolve(canvas.toDataURL('image/jpeg', quality)); }catch(e){ reject(e); }
+      };
+      i.onerror=reject; i.src=r.result;
+    };
+    r.onerror=reject; r.readAsDataURL(file);
+  });
+}
+
+/* =========================================================
+  26) Locking + heartbeat
+   ========================================================= */
+function releaseIfHeld(){
+  const r = Number(editingRow || 0);
+  if (r > 0) {
+    try { google.script.run.releaseCapturedRow(r, reviewerId); } catch(_) {}
+    editingRow = 0;
+    stopReviewHeartbeat();
+  }
+}
+function releaseReviewLockIfAny(opts){
+  const keepQueue = !!(opts && opts.keepQueue);
+  const row = Number(editingRow || 0);
+  if (!row) return;
+  try {
+    google.script.run
+      .withSuccessHandler(() => {
+        // Locally reflect the unlock so it stays selectable
+        markRowUnlockedInCache(row);
+        if (keepQueue) {
+          // Optionally refresh from server to reflect reverted status
+          fetchSnapshot(true).then(()=>renderQueueFromCache());
+        }
+      })
+      .withFailureHandler(() => {
+        // Even if the server call fails, keep it in the queue locally
+        markRowUnlockedInCache(row);
+      })
+      .unclaimCapturedRow(row, reviewerId, { mode: MODE }); // see server patch below
+  } catch(_) {}
+  editingRow = 0;
+  stopReviewHeartbeat();
+}
+function startReviewHeartbeat(){
+  stopReviewHeartbeat();
+  reviewHeartbeat = setInterval(() => {
+    if (editingRow > 0) {
+      try { google.script.run.claimCapturedRow(editingRow, reviewerId, reviewerAlias, { mode: MODE }); } catch(_) {}
+    }
+  }, 8 * 60 * 1000);
+}
+function stopReviewHeartbeat(){
+  if (reviewHeartbeat) { clearInterval(reviewHeartbeat); reviewHeartbeat = null; }
+}
+
+/* =========================================================
+  27) Buttons & basic events (startup flow)
+   ========================================================= */
+btnScaleHero.addEventListener('click', nextScale);
+btnScale.addEventListener('click', nextScale);
+btnEnd.addEventListener('click', () => {
+  // Revert to CAPTURED on server + keep item in queue
+  releaseReviewLockIfAny({ keepQueue: true });
+  resetToHero({ keepQueue: true });
+  showToast('Session ended');
+});
+
+btnBack.addEventListener('click', function () {
+  if (!cameFromQueue) return;
+  releaseReviewLockIfAny();
+  openReview({ force: true });
+  cameFromQueue = false;
+  btnBack.classList.add('hidden');
+});
+window.addEventListener('beforeunload', () => releaseReviewLockIfAny({ keepQueue: true }));
+window.addEventListener('pagehide',     () => releaseReviewLockIfAny({ keepQueue: true }));
+function resetScanUiForNewPhoto(opts){
+  opts = opts || {};
+  var preserveQueueFlag = !!opts.preserveQueueFlag;
+
+  const inReview = isReviewLike(); 
+
+  releaseIfHeld();
+  clearCleanedFields();
+  setVisible(editRow, false);
+  cleanedCard.style.display = '';
+  rawCard.style.display = '';
+  cd_labelType.value = '';
+  lastAutoLabelType = '';
+  if (carrierPick) { carrierPick.value='AUTO'; delete carrierPick.dataset.userForced; }
+  editRow.classList.remove('dual'); editRow.classList.add('single'); btnToggleRaw.textContent = 'Show Raw'; syncRawToggleLabel();
+  lastOcrLines=[]; renderSheet([], rawTableBody);
+  pkgDataUrls=[]; renderPkgGallery();
+  if(filePkg) filePkg.value='';
+  loadedLabelUrl=''; dataUrl='';
+  lastCarrierGuess = ''; lastAnalyzeResult = null; updateLabelChooseText();
+  editingRow=0;
+  hero.style.display='none'; app.style.display='block';
+
+  setVisible(photoCard,false);
+  setVisible(labelChoose, !inReview);
+  setVisible(btnScan,false);
+  setSaveVisible(false);
+
+  if (!preserveQueueFlag) {
+    delete document.body.dataset.fromQueue;
+    cameFromQueue=false;
+    updateQueueUi();
+  }
+
+  setStatus(inReview ? (USE_TYPE==='PRACTICE' ? 'Practice mode' : 'Review mode') : 'Ready to scan');
+  closeImg(); setVisible(pkgCard,false);
+  lastScannedKey = '';
+  updateActionButtons();
+}
+btnClear.addEventListener('click', function(){
+  var dirty=[cd_tracking.value,cd_consignee.value,cd_ref.value,cd_date.value,cd_len.value,cd_wid.value,cd_hgt.value,cd_weight.value,cd_additional.value].some(Boolean) || !!dataUrl || !!pkgDataUrls.length;
+  if(!dirty || confirm('Clear current photo and form?')) resetScanUiForNewPhoto();
+});
+cd_email.addEventListener('input',  () => { delete cd_email.dataset.autofilled;  });
+cd_phone1.addEventListener('input', () => { delete cd_phone1.dataset.autofilled; });
+
+fileInput.addEventListener('change', function(){
+  // In REVIEW, the label comes from the captured row — do not replace
+  if (editingRow > 0) {
+    showToast('Label is from captured record; not replaced in review.');
+    fileInput.value = '';
+    return;
+  }
+
+  resetScanUiForNewPhoto();
+  var file=(fileInput.files||[])[0];
+  if(!file) return;
+
+  preview.src=URL.createObjectURL(file);
+  preview.style.display='block';
+
+  downscaleImage(file,1600,0.85).then(function(url){
+    dataUrl=url;
+    updateLabelChooseText();
+    setVisible(photoCard,true);
+    setVisible(pkgCard,true);
+    setVisible(btnScan,true);
+    setStatus('Ready to scan');
+    lastScannedKey = '';      // new image → needs scan
+    updateActionButtons();
+  }).catch(function(){ showToast('Could not read image',1500); });
+});
+pkgGallery.addEventListener('click', function(e){
+  var del=e.target.closest('[data-del]'); if(!del) return;
+  var i=Number(del.getAttribute('data-del')); pkgDataUrls.splice(i,1);
+  renderPkgGallery();
+  updateActionButtons();
+});
+filePkg.addEventListener('change', function(){
+  var f=(filePkg.files||[])[0]; if(!f) return;
+  downscaleImage(f,1600,.85).then(function(url){
+    if(pkgDataUrls.length<5) pkgDataUrls.push(url);
+    else { pkgDataUrls[4]=url; showToast('Replaced 5th photo'); }
+    renderPkgGallery(); updateActionButtons(); filePkg.value='';
+  }).catch(function(){ showToast('Could not add photo',1200); });
+});
+
+/* =========================================================
+  28) Init
+   ========================================================= */
+function init(){
+  loadQueueCacheFromSession();
+  refreshLabelTypesPreserveSelection();
+  loadLabelTypes();
+  resetToHero();
+  applyUseType(); // applies ADMIN / MOBILE / REVIEW behavior + sets scale
+  refreshPasteHelpers();
+  syncRawToggleLabel();
+  updateLabelChooseText();
+  updateModeButtons();
+  if (cleanedCard) {
+    // capture mode helps catch selects and other nested inputs too
+    cleanedCard.addEventListener('input', updateActionButtons, true);
+    cleanedCard.addEventListener('change', updateActionButtons, true);
+  }
+}
+init();
+/* =========================
+   HOTFIX: mode UI + weight
+   ========================= */
+(() => {
+  // --- 1) Re-define applyUseType so REVIEW/PRACTICE hide the scan hero and show a toast
+  const heroTitleEl = document.querySelector('.heroTitle');
+  const TOAST_KEY = 'modeToastShown:' + (USE_TYPE || 'ADMIN');
+
+  window.applyUseType = function(){
+    document.body.dataset.useType = USE_TYPE;
+
+    setVisible(btnShowReview, !isMode('MOBILE'));
+    setVisible(btnBack, false);
+
+    if (REVIEWISH.has(USE_TYPE)) {
+      // Hide the scan-focused hero title + switch CTA
+      if (heroTitleEl) heroTitleEl.style.display = 'none';
+      if (btnStartHero) btnStartHero.textContent = 'Open Review Queue';
+      setStatus(USE_TYPE === 'PRACTICE' ? 'Practice mode' : 'Review mode');
+
+      // one-shot toast
+      try {
+        if (!sessionStorage.getItem(TOAST_KEY)) {
+          showToast('Review mode: open the Review Queue to begin.', 2000);
+          sessionStorage.setItem(TOAST_KEY, '1');
+        }
+      } catch(_) {}
+    } else {
+      if (heroTitleEl) {
+        heroTitleEl.textContent = 'Ready to scan a label?';
+        heroTitleEl.style.display = '';
+      }
+      if (btnStartHero) btnStartHero.textContent = 'Start Session';
+      setStatus(isMode('MOBILE') ? 'Mobile mode' : 'Admin mode');
+    }
+
+    updateModeButtons();
+    applyScale(getScale());
+    try { console.log('USE_TYPE:', USE_TYPE); } catch(_) {}
+  };
+
+  // Re-apply with the corrected version now that it’s redefined
+  try { applyUseType(); } catch (_) {}
+
+  // --- 2) Robust weight extractor (client-side fallback if analyzer misses it)
+  function normalizeWeight(numStr, unit){
+    const n = parseFloat(String(numStr).replace(',', '.'));
+    if (!isFinite(n) || n <= 0) return '';
+    const u = String(unit||'').toUpperCase();
+    let lbs = n;
+    if (u.startsWith('KG')) lbs = n * 2.20462262;
+    else if (u.startsWith('OZ')) lbs = n / 16;
+    else if (u === 'G' || u.startsWith('GRAM')) lbs = n / 453.59237;
+    const out = Math.round(lbs * 10) / 10; // 1 decimal
+    return String(out);
+  }
+  function extractWeightFromText(text){
+    const T = String(text||'').toUpperCase().replace(/\s+/g, ' ');
+    // Prefer explicit WEIGHT/WT headings
+    const prefer = T.match(/\b(?:WEIGHT|WT|WGT)\s*[:#]?\s*([0-9]+(?:\.[0-9]+)?)\s*(LB|LBS|POUND|POUNDS|KG|KGS|KILOGRAMS?|OZ|OZS|OUNCES?|G|GRAMS?)\b/);
+    if (prefer) return normalizeWeight(prefer[1], prefer[2]);
+    // General (e.g., "2 LBS", "1.5 KG")
+    const spaced = T.match(/\b([0-9]+(?:\.[0-9]+)?)\s*(LB|LBS|POUND|POUNDS|KG|KGS|KILOGRAMS?|OZ|OZS|OUNCES?|G|GRAMS?)\b/);
+    if (spaced) return normalizeWeight(spaced[1], spaced[2]);
+    // Tight (e.g., "2LB", "3KG")
+    const tight = T.match(/\b([0-9]+(?:\.[0-9]+)?)(LB|LBS|KG|KGS|OZ|OZS|G)\b/);
+    if (tight) return normalizeWeight(tight[1], tight[2]);
+    return '';
+  }
+
+  // Wrap your existing applyAnalyzeResult to add the fallback without touching your original logic
+  const __applyAnalyzeResult_orig = window.applyAnalyzeResult;
+  window.applyAnalyzeResult = function(result){
+    __applyAnalyzeResult_orig(result);
+    // -------------------
+    // PRESS RAW CARD BUTTON
+    //
+    // Auto-show Raw once Cleaned has applied and set 'single'
+requestAnimationFrame(() => {
+  const editRowEl = document.getElementById('editRow');
+  const toggleBtn = document.getElementById('btnToggleRaw');
+  if (editRowEl && toggleBtn && editRowEl.classList.contains('single')) {
+    toggleBtn.click(); // simulate the user press
+  }
+});
+
+//-----------------------------
+    // If analyzer did not fill weight, try to infer from OCR text
+    const hasWeight = String(cd_weight.value || '').trim().length > 0 && Number(cd_weight.value) !== 0;
+    if (!hasWeight) {
+      const text = Array.isArray(lastOcrLines) ? lastOcrLines.join(' ') : '';
+      const guess = extractWeightFromText(text);
+      if (guess) cd_weight.value = guess; // always stored as pounds
+    }
+  };
+
+  // --- 3) Make sure the hero CTA behaves correctly in REVIEW/PRACTICE (avoid double-binding)
+  if (btnStartHero) {
+    btnStartHero.onclick = function () {
+      if (REVIEWISH.has(USE_TYPE)) {
+        enterApp();
+        openReview({ force: true });
+        showToast('Loaded Review Queue', 1200);
+      } else {
+        enterApp();
+        showToast('Session started — take a label photo', 1200);
+      }
+    };
+    btnStartHero._bound = true; // prevent any other bind spots from adding duplicates
+  }
+})();
+    // Boot the queue once. It will fetch and populate your in-memory list of ~10.
+    try { Queue.boot(MODE); } catch (e) { console.error('Queue.boot failed', e); }
+  </script>
+</body>
+
+</html>
